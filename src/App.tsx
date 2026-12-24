@@ -21,6 +21,7 @@ import { SettingsView } from './components/SettingsView';
 import { StatsView } from './components/StatsView';
 import { StrengthWorkoutEditor } from './components/StrengthWorkoutEditor';
 import { WeeksView } from './components/WeeksView';
+import { upgradePiernaHyrox } from './utils/merge';
 import { DayNote, ExerciseCatalogItem, MuscleGroup, SavedHyroxCircuit, Trip, WorkoutSession, WorkoutType } from './types';
 import { createId, getTodayIso } from './utils/format';
 import {
@@ -78,7 +79,7 @@ function createEmptyWorkout(type: WorkoutType): WorkoutSession {
 
 export function App() {
   const [tab, setTab] = useState<Tab>('train');
-  const [workouts, setWorkouts] = useState<WorkoutSession[]>(() => loadWorkouts());
+  const [workouts, setWorkouts] = useState<WorkoutSession[]>(() => upgradePiernaHyrox(loadWorkouts(), loadCatalog()));
   const [catalog, setCatalog] = useState<ExerciseCatalogItem[]>(() => loadCatalog());
   const [circuits, setCircuits] = useState<SavedHyroxCircuit[]>(() => loadCircuits());
   const [draft, setDraft] = useState<WorkoutSession | null>(() => loadDraft());
@@ -129,10 +130,11 @@ export function App() {
   const handleFinishWorkout = () => {
     if (!draft) return;
     if (isEditingSaved) {
-      setWorkouts((prev) => prev.map((w) => (w.id === draft.id ? { ...draft, finishedAt: w.finishedAt } : w)));
+      const [saved] = upgradePiernaHyrox([draft], catalog);
+      setWorkouts((prev) => prev.map((w) => (w.id === draft.id ? { ...saved, finishedAt: w.finishedAt } : w)));
     } else {
       const finished: WorkoutSession = {
-        ...draft,
+        ...upgradePiernaHyrox([draft], catalog)[0],
         finishedAt: new Date().toISOString(),
       };
       setWorkouts((prev) => [finished, ...prev]);

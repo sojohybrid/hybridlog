@@ -1,4 +1,4 @@
-import { WorkoutSession } from '../types';
+import { ExerciseCatalogItem, WorkoutSession } from '../types';
 import { workoutSeconds } from './running';
 
 /**
@@ -24,4 +24,24 @@ export function mergeStrengthHyrox(strength: WorkoutSession, hyrox: WorkoutSessi
     totalSeconds: seconds > 0 ? seconds : '',
     notes: notes || undefined,
   };
+}
+
+const HYROX_EXERCISE_RE = /wall\s*-?\s*balls?|\brow\s*-?\s*erg\b|\brow\b|ski\s*-?\s*erg|\bsled\b|trineo|burpee|farmer|sandbag|\bemom\b|circuito|air\s*bike|bike\s*-?\s*erg/i;
+
+/** Un Pierna con parte de Hyrox (o con wall balls, remo, EMOM… como ejercicio) es un Pierna + Hyrox */
+export function isPiernaWithHyrox(w: WorkoutSession, catalog: ExerciseCatalogItem[]): boolean {
+  if (w.type !== 'pierna') return false;
+  const h = w.hyrox;
+  if (h && (h.stations?.length || h.extraCircuits?.length || h.extras?.length || h.warmUpDistanceKm)) return true;
+  const hyroxIds = new Set(catalog.filter((c) => c.group === 'hyrox').map((c) => c.id));
+  return (w.exercises ?? []).some((ex) => hyroxIds.has(ex.exerciseId) || HYROX_EXERCISE_RE.test(ex.exerciseName ?? ''));
+}
+
+/** Pasa a «Pierna + Hyrox» los Pierna que lo son (no toca el resto) */
+export function upgradePiernaHyrox(workouts: WorkoutSession[], catalog: ExerciseCatalogItem[]): WorkoutSession[] {
+  return workouts.map((w) =>
+    isPiernaWithHyrox(w, catalog)
+      ? { ...w, type: 'piernahyrox', title: /hyrox/i.test(w.title) ? w.title : `${w.title} + Hyrox` }
+      : w
+  );
 }
