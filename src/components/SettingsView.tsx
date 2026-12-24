@@ -3,6 +3,7 @@ import { Download, Plane, Plus, Smartphone, Trash2, Upload } from 'lucide-react'
 import { DayNote, ExerciseCatalogItem, SavedHyroxCircuit, Trip, WorkoutSession } from '../types';
 import { createId, formatDateEs } from '../utils/format';
 import { exportBackup, parseBackup } from '../utils/storage';
+import { applyGarminHints } from '../utils/merge';
 
 interface SettingsViewProps {
   workouts: WorkoutSession[];
@@ -97,8 +98,10 @@ export function SettingsView({
         const newNotes = (parsed.dayNotes ?? []).filter((n) => !knownNotes.has(n.id));
         const knownTrips = new Set(trips.map((tr) => tr.id));
         const newTrips = (parsed.trips ?? []).filter((tr) => !knownTrips.has(tr.id));
+        // Tiempos y ppm de Garmin para los entrenos apuntados en la app que no los tienen
+        const hinted = applyGarminHints([...newWorkouts, ...keptWorkouts], parsed.garminHints ?? []);
         onImportData(
-          [...newWorkouts, ...keptWorkouts],
+          hinted.workouts,
           [...newExercises, ...catalog],
           [...circuits, ...newCircuits],
           [...dayNotes, ...newNotes],
@@ -106,7 +109,9 @@ export function SettingsView({
           [...new Set([...deloadWeeks, ...(parsed.deloadWeeks ?? [])])]
         );
         setStatusMsg(
-          `Añadidos ${newWorkouts.length} entrenamientos${updated ? ` y actualizados ${updated}` : ''}. No se ha borrado nada.`
+          `Añadidos ${newWorkouts.length} entrenamientos${updated ? ` y actualizados ${updated}` : ''}${
+            hinted.filled ? `. Tiempo o ppm de Garmin puestos en ${hinted.filled}` : ''
+          }. No se ha borrado nada.`
         );
       } else {
         onImportData(parsed.workouts, parsed.catalog, parsed.circuits, parsed.dayNotes, parsed.trips, parsed.deloadWeeks);

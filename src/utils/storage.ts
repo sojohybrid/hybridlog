@@ -1,4 +1,5 @@
 import { DEFAULT_EXERCISE_CATALOG } from '../data/presets';
+import type { GarminHint } from './merge';
 import { AppDataBackup, DayNote, ExerciseCatalogItem, SavedHyroxCircuit, Trip, WorkoutSession } from '../types';
 
 const WORKOUTS_KEY = 'hybridlog_workouts_v1';
@@ -117,6 +118,8 @@ export function parseBackup(jsonText: string): {
   dayNotes?: DayNote[];
   trips?: Trip[];
   deloadWeeks?: string[];
+  /** Solo en los archivos de importación: tiempos y ppm de Garmin para rellenar entrenos ya apuntados */
+  garminHints?: GarminHint[];
 } {
   const parsed = JSON.parse(jsonText) as Partial<AppDataBackup>;
   if (!parsed || !Array.isArray(parsed.workouts)) {
@@ -129,5 +132,8 @@ export function parseBackup(jsonText: string): {
     dayNotes: Array.isArray(parsed.dayNotes) ? parsed.dayNotes : undefined,
     trips: Array.isArray(parsed.trips) ? parsed.trips : undefined,
     deloadWeeks: Array.isArray(parsed.deloadWeeks) ? parsed.deloadWeeks : undefined,
+    garminHints: Array.isArray((parsed as { garminHints?: unknown }).garminHints)
+      ? ((parsed as { garminHints: GarminHint[] }).garminHints)
+      : undefined,
   };
 }
