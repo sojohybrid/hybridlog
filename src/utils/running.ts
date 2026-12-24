@@ -136,22 +136,7 @@ export function weeklyRunningKm(
   return weeks;
 }
 
-/**
- * N.º de entrenos para los contadores: la bici y la carrera del mismo día cuentan como uno solo
- * (el resto de entrenos cuenta cada uno por separado)
- */
+/** N.º de entrenos para los contadores: todo lo del mismo día cuenta como uno solo (las horas y los km sí suman todo) */
 export function countSessions(workouts: WorkoutSession[]): number {
-  const cardioDays = new Set<string>();
-  let count = 0;
-  for (const w of workouts) {
-    if (w.type === 'run' || w.type === 'bici') {
-      if (!cardioDays.has(w.date)) {
-        cardioDays.add(w.date);
-        count++;
-      }
-    } else {
-      count++;
-    }
-  }
-  return count;
+  return new Set(workouts.map((w) => w.date)).size;
 }
