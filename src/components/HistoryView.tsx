@@ -287,7 +287,7 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
                             : []),
                         ].map((c, cIdx) => (
                           <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: multi ? 4 : 0 }}>
-                            {c.id === 'extras' && <div style={{ fontWeight: 700 }}>Aparte del circuito</div>}
+                            {c.id === 'extras' && <div style={{ fontWeight: 700, color: '#f97316' }}>Finisher</div>}
                             {c.id !== 'extras' && isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
                               <div style={{ fontWeight: 700, color: multi ? '#f97316' : undefined }}>
                                 {multi ? `Circuito ${cIdx + 1}` : ''}

@@ -663,9 +663,7 @@ export function HyroxWorkoutEditor({
           )
         )}
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
-            Aparte del circuito
-          </span>
+          <span style={{ fontWeight: 800, color: '#f97316' }}>Finisher</span>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {EXTRA_TEMPLATES.map((tpl) => (
               <button
