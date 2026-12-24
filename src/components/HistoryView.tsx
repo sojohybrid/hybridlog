@@ -3,6 +3,7 @@ import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
 import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
 import { WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
+import { formatHours, workoutSeconds } from '../utils/running';
 
 interface HistoryViewProps {
   workouts: WorkoutSession[];
@@ -12,9 +13,18 @@ interface HistoryViewProps {
   onDeleteWorkout: (id: string) => void;
   /** New prop: open a run workout for editing */
   onOpenRun?: (workout: WorkoutSession) => void;
+  /** Dentro de un día de la vista de semanas: solo las tarjetas, sin filtros ni aviso de vacío */
+  embedded?: boolean;
 }
 
-export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDeleteWorkout, onOpenRun }: HistoryViewProps) {
+export function HistoryView({
+  workouts,
+  onRepeatWorkout,
+  onEditWorkout,
+  onDeleteWorkout,
+  onOpenRun,
+  embedded = false,
+}: HistoryViewProps) {
   const [filter, setFilter] = useState<WorkoutType | 'all'>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -26,6 +36,7 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {!embedded && (
       <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
         <button
           type="button"
@@ -45,8 +56,9 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
           </button>
         ))}
       </div>
+      )}
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && !embedded ? (
         <div className="card" style={{ textAlign: 'center', padding: 28 }}>
           <Calendar size={28} color="#94a3b8" style={{ marginBottom: 8 }} />
           <p style={{ margin: 0, fontWeight: 600 }}>Todavía no hay entrenamientos</p>
@@ -122,16 +134,21 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
                           ? `${1 + (w.hyrox.extraCircuits?.length ?? 0)} circuitos`
                           : `${w.hyrox.rounds ? `${w.hyrox.rounds}×` : ''}${w.hyrox.stations.length} est.`}
                       </div>
-                      <div className="muted">{formatDuration(w.hyrox.totalDurationSeconds)}</div>
-                    </>
-                  )}
-                  {w.exercises && (
-                    <>
-                      <div style={{ fontWeight: 700 }}>{w.exercises.length} ej.</div>
                       <div className="muted">
-                        {w.exercises.reduce((acc, ex) => acc + ex.sets.length, 0)} series
+                        {w.totalSeconds ? formatHours(workoutSeconds(w)) : formatDuration(w.hyrox.totalDurationSeconds)}
                       </div>
                     </>
+                  )}
+                  {w.exercises && !w.hyrox && (
+                    <>
+                      <div style={{ fontWeight: 700 }}>
+                        {w.exercises.length} ej. · {w.exercises.reduce((acc, ex) => acc + ex.sets.length, 0)} series
+                      </div>
+                      <div className="muted">{workoutSeconds(w) > 0 ? formatHours(workoutSeconds(w)) : ''}</div>
+                    </>
+                  )}
+                  {!w.run && !w.bike && !w.hyrox && !w.exercises && workoutSeconds(w) > 0 && (
+                    <div style={{ fontWeight: 700 }}>{formatHours(workoutSeconds(w))}</div>
                   )}
                 </div>
               </button>

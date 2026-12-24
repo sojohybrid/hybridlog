@@ -20,16 +20,21 @@ import { RunWorkoutEditor } from './components/RunWorkoutEditor';
 import { SettingsView } from './components/SettingsView';
 import { StatsView } from './components/StatsView';
 import { StrengthWorkoutEditor } from './components/StrengthWorkoutEditor';
-import { ExerciseCatalogItem, MuscleGroup, SavedHyroxCircuit, WorkoutSession, WorkoutType } from './types';
+import { WeeksView } from './components/WeeksView';
+import { DayNote, ExerciseCatalogItem, MuscleGroup, SavedHyroxCircuit, Trip, WorkoutSession, WorkoutType } from './types';
 import { createId, getTodayIso } from './utils/format';
 import {
   loadCatalog,
   loadCircuits,
+  loadDayNotes,
   loadDraft,
+  loadTrips,
   loadWorkouts,
   saveCatalog,
   saveCircuits,
+  saveDayNotes,
   saveDraft,
+  saveTrips,
   saveWorkouts,
 } from './utils/storage';
 
@@ -78,6 +83,17 @@ export function App() {
   const [circuits, setCircuits] = useState<SavedHyroxCircuit[]>(() => loadCircuits());
   const [draft, setDraft] = useState<WorkoutSession | null>(() => loadDraft());
   const [showTorsoPicker, setShowTorsoPicker] = useState(false);
+  const [dayNotes, setDayNotes] = useState<DayNote[]>(() => loadDayNotes());
+  const [trips, setTrips] = useState<Trip[]>(() => loadTrips());
+  const [historyMode, setHistoryMode] = useState<'weeks' | 'list'>('weeks');
+
+  useEffect(() => {
+    saveDayNotes(dayNotes);
+  }, [dayNotes]);
+
+  useEffect(() => {
+    saveTrips(trips);
+  }, [trips]);
 
   useEffect(() => {
     saveWorkouts(workouts);
@@ -139,6 +155,7 @@ export function App() {
       startedAt: new Date().toISOString(),
       finishedAt: undefined,
       notes: undefined,
+      totalSeconds: '',
       exercises: source.exercises?.map((ex) => ({
         ...ex,
         id: createId(),
@@ -467,6 +484,37 @@ export function App() {
                 onDeleteCircuit={(id) => setCircuits((prev) => prev.filter((c) => c.id !== id))}
               />
             )}
+            {/* Tiempo total: en Torso, Pierna (+ Hyrox) y Otro (carrera, bici y Hyrox ya tienen el suyo) */}
+            {(draft.exercises || draft.type === 'otro') && (
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                  Tiempo total del entreno
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  {(['h', 'min'] as const).map((unit) => {
+                    const total = typeof draft.totalSeconds === 'number' ? draft.totalSeconds : 0;
+                    const h = Math.floor(total / 3600);
+                    const m = Math.floor((total % 3600) / 60);
+                    return (
+                      <input
+                        key={unit}
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        placeholder={unit === 'h' ? '1 h' : '15 min'}
+                        className="input input-compact tabular"
+                        value={(unit === 'h' ? h : m) || ''}
+                        onChange={(e) => {
+                          const v = Math.max(0, Number(e.target.value || 0));
+                          const sum = unit === 'h' ? v * 3600 + m * 60 : h * 3600 + v * 60;
+                          setDraft({ ...draft, totalSeconds: sum > 0 ? sum : '' });
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             {/* Comentarios del entreno (todos los tipos). Los de carrera antiguos vivían en run.notes: se ven aquí y pasan a notes al editar */}
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
@@ -496,13 +544,45 @@ export function App() {
         )}
 
         {tab === 'history' && (
-          <HistoryView
-            workouts={workouts}
-            onRepeatWorkout={handleRepeatWorkout}
-            onEditWorkout={handleEditWorkout}
-            onDeleteWorkout={(id) => setWorkouts((prev) => prev.filter((w) => w.id !== id))}
-            onOpenRun={handleOpenRun}
-          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              <button
+                type="button"
+                className={`pill ${historyMode === 'weeks' ? 'active' : ''}`}
+                onClick={() => setHistoryMode('weeks')}
+              >
+                Semanas
+              </button>
+              <button
+                type="button"
+                className={`pill ${historyMode === 'list' ? 'active' : ''}`}
+                onClick={() => setHistoryMode('list')}
+              >
+                Lista
+              </button>
+            </div>
+            {historyMode === 'weeks' ? (
+              <WeeksView
+                workouts={workouts}
+                dayNotes={dayNotes}
+                trips={trips}
+                onAddNote={(date, text) => setDayNotes((prev) => [...prev, { id: createId(), date, text }])}
+                onDeleteNote={(id) => setDayNotes((prev) => prev.filter((n) => n.id !== id))}
+                onRepeatWorkout={handleRepeatWorkout}
+                onEditWorkout={handleEditWorkout}
+                onDeleteWorkout={(id) => setWorkouts((prev) => prev.filter((w) => w.id !== id))}
+                onOpenRun={handleOpenRun}
+              />
+            ) : (
+              <HistoryView
+                workouts={workouts}
+                onRepeatWorkout={handleRepeatWorkout}
+                onEditWorkout={handleEditWorkout}
+                onDeleteWorkout={(id) => setWorkouts((prev) => prev.filter((w) => w.id !== id))}
+                onOpenRun={handleOpenRun}
+              />
+            )}
+          </div>
         )}
 
         {tab === 'stats' && <StatsView workouts={workouts} />}
@@ -512,10 +592,15 @@ export function App() {
             workouts={workouts}
             catalog={catalog}
             circuits={circuits}
-            onImportData={(w, c, ci) => {
+            dayNotes={dayNotes}
+            trips={trips}
+            onChangeTrips={setTrips}
+            onImportData={(w, c, ci, dn, tr) => {
               setWorkouts(w);
               setCatalog(c);
               if (ci) setCircuits(ci);
+              if (dn) setDayNotes(dn);
+              if (tr) setTrips(tr);
             }}
           />
         )}

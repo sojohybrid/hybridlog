@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { Award, Activity, TrendingUp } from 'lucide-react';
+import { Award, Activity, Clock, TrendingUp } from 'lucide-react';
 import { WorkoutSession } from '../types';
 import { formatDateEs, formatPace } from '../utils/format';
-import { weekStartIso, weeklyRunningKm } from '../utils/running';
+import { formatHours, weekStartIso, weeklyRunningKm } from '../utils/running';
 
 interface StatsViewProps {
   workouts: WorkoutSession[];
@@ -60,6 +60,8 @@ export function StatsView({ workouts }: StatsViewProps) {
       weekKm,
       weeks,
       maxWeekKm: Math.max(...weeks.map((wk) => wk.km), 0),
+      weekSeconds: thisWeek.seconds,
+      maxWeekSeconds: Math.max(...weeks.map((wk) => wk.seconds), 0),
       prs: Array.from(exercisePRs.values()).sort((a, b) => b.maxWeight - a.maxWeight),
       bestPace,
       longestRun,
@@ -88,6 +90,47 @@ export function StatsView({ workouts }: StatsViewProps) {
             {stats.weekKm.toFixed(1)} <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>km</span>
           </div>
         </div>
+
+        <div className="card" style={{ gridColumn: '1 / -1' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} className="muted">
+            <Clock size={15} color="#a78bfa" />
+            <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Horas entrenando (semana)</span>
+          </div>
+          <div className="tabular" style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: 4 }}>
+            {formatHours(stats.weekSeconds)}
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Clock size={18} color="#a78bfa" />
+          <h3 className="card-title">Horas por semana</h3>
+        </div>
+        <div className="muted" style={{ fontSize: '0.74rem' }}>
+          De lunes a domingo. Suma el tiempo total de todos los entrenos.
+        </div>
+        {stats.weeks.map((wk, i) => (
+          <div key={wk.start} style={{ display: 'grid', gridTemplateColumns: '92px 1fr 70px', gap: 8, alignItems: 'center' }}>
+            <span className="muted tabular" style={{ fontSize: '0.74rem', fontWeight: i === 0 ? 700 : 500 }}>
+              {i === 0 ? 'Esta semana' : wk.label}
+            </span>
+            <div style={{ height: 8, borderRadius: 999, background: 'var(--surface-2)', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: stats.maxWeekSeconds > 0 ? `${(wk.seconds / stats.maxWeekSeconds) * 100}%` : 0,
+                  height: '100%',
+                  borderRadius: 999,
+                  background: '#a78bfa',
+                  opacity: i === 0 ? 1 : 0.55,
+                }}
+              />
+            </div>
+            <span className="tabular" style={{ fontSize: '0.8rem', fontWeight: 700, textAlign: 'right' }}>
+              {formatHours(wk.seconds)}
+            </span>
+          </div>
+        ))}
       </div>
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

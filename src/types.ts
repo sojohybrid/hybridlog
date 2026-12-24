@@ -160,6 +160,8 @@ export interface WorkoutSession {
   startedAt: string; // ISO
   finishedAt?: string; // ISO
   durationMinutes?: number;
+  /** Tiempo total del entreno en segundos (Torso, Pierna, Otro…); en carrera, bici y Hyrox, si falta, vale el suyo */
+  totalSeconds?: number | '';
   exercises?: StrengthExerciseEntry[];
   run?: RunData;
   bike?: BikeData;
@@ -174,4 +176,23 @@ export interface AppDataBackup {
   catalog: ExerciseCatalogItem[];
   /** Mini circuitos de Hyrox (las copias antiguas no los tienen) */
   circuits?: SavedHyroxCircuit[];
+  /** Notas sueltas de un día (fisio, molestias…); las copias antiguas no las tienen */
+  dayNotes?: DayNote[];
+  /** Viajes, marcados en la vista de semanas; las copias antiguas no los tienen */
+  trips?: Trip[];
+}
+
+/** Nota de un día sin entreno asociado (p. ej. «Fisio») */
+export interface DayNote {
+  id: string;
+  date: string; // YYYY-MM-DD
+  text: string;
+}
+
+/** Viaje: se marca en todos los días entre startDate y endDate (ambos incluidos) */
+export interface Trip {
+  id: string;
+  name: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
 }

@@ -35,6 +35,26 @@ export function runningKm(w: WorkoutSession): number {
   return km;
 }
 
+/** Tiempo total de un entreno (s): el general si está; si no, el de la carrera, la bici o el Hyrox */
+export function workoutSeconds(w: WorkoutSession): number {
+  return (
+    positive(w.totalSeconds) ||
+    positive(w.run?.durationSeconds) ||
+    positive(w.bike?.durationSeconds) ||
+    positive(w.hyrox?.totalDurationSeconds) ||
+    positive(w.durationMinutes) * 60
+  );
+}
+
+/** «7 h 25 min», «45 min», «0 min» */
+export function formatHours(seconds: number): string {
+  const totalMin = Math.round(seconds / 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromIso = (iso: string) => {
@@ -49,12 +69,19 @@ export function weekStartIso(dateIso: string): string {
   return toIso(d);
 }
 
-/** Las últimas `count` semanas (lunes a domingo), la actual primero, con sus km corridos */
-export function weeklyRunningKm(workouts: WorkoutSession[], count = 8): { start: string; label: string; km: number }[] {
+/** Las últimas `count` semanas (lunes a domingo), la actual primero, con sus km corridos y su tiempo entrenando (s) */
+export function weeklyRunningKm(
+  workouts: WorkoutSession[],
+  count = 8
+): { start: string; label: string; km: number; seconds: number }[] {
   const totals = new Map<string, number>();
+  const times = new Map<string, number>();
   for (const w of workouts) {
+    const key = weekStartIso(w.date);
     const km = runningKm(w);
-    if (km > 0) totals.set(weekStartIso(w.date), (totals.get(weekStartIso(w.date)) ?? 0) + km);
+    if (km > 0) totals.set(key, (totals.get(key) ?? 0) + km);
+    const sec = workoutSeconds(w);
+    if (sec > 0) times.set(key, (times.get(key) ?? 0) + sec);
   }
   const fmt = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
   const weeks = [];
@@ -65,7 +92,12 @@ export function weeklyRunningKm(workouts: WorkoutSession[], count = 8): { start:
     const end = new Date(start);
     end.setDate(start.getDate() + 6);
     const startIso = toIso(start);
-    weeks.push({ start: startIso, label: `${fmt(start)} – ${fmt(end)}`, km: totals.get(startIso) ?? 0 });
+    weeks.push({
+      start: startIso,
+      label: `${fmt(start)} – ${fmt(end)}`,
+      km: totals.get(startIso) ?? 0,
+      seconds: times.get(startIso) ?? 0,
+    });
   }
   return weeks;
 }

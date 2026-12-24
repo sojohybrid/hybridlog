@@ -1,10 +1,26 @@
 import { DEFAULT_EXERCISE_CATALOG } from '../data/presets';
-import { AppDataBackup, ExerciseCatalogItem, SavedHyroxCircuit, WorkoutSession } from '../types';
+import { AppDataBackup, DayNote, ExerciseCatalogItem, SavedHyroxCircuit, Trip, WorkoutSession } from '../types';
 
 const WORKOUTS_KEY = 'hybridlog_workouts_v1';
 const CATALOG_KEY = 'hybridlog_catalog_v1';
 const DRAFT_KEY = 'hybridlog_active_draft_v1';
 const CIRCUITS_KEY = 'hybridlog_circuits_v1';
+const DAY_NOTES_KEY = 'hybridlog_daynotes_v1';
+const TRIPS_KEY = 'hybridlog_trips_v1';
+
+function loadList<T>(key: string): T[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) ?? '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export const loadDayNotes = () => loadList<DayNote>(DAY_NOTES_KEY);
+export const saveDayNotes = (notes: DayNote[]) => localStorage.setItem(DAY_NOTES_KEY, JSON.stringify(notes));
+export const loadTrips = () => loadList<Trip>(TRIPS_KEY);
+export const saveTrips = (trips: Trip[]) => localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
 
 export function loadCircuits(): SavedHyroxCircuit[] {
   try {
@@ -72,7 +88,9 @@ export function saveDraft(draft: WorkoutSession | null): void {
 export function exportBackup(
   workouts: WorkoutSession[],
   catalog: ExerciseCatalogItem[],
-  circuits: SavedHyroxCircuit[] = []
+  circuits: SavedHyroxCircuit[] = [],
+  dayNotes: DayNote[] = [],
+  trips: Trip[] = []
 ): string {
   const payload: AppDataBackup = {
     version: 1,
@@ -80,6 +98,8 @@ export function exportBackup(
     workouts,
     catalog,
     circuits,
+    dayNotes,
+    trips,
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -89,6 +109,8 @@ export function parseBackup(jsonText: string): {
   catalog: ExerciseCatalogItem[];
   /** undefined si la copia es antigua: entonces se conservan los que ya hay */
   circuits?: SavedHyroxCircuit[];
+  dayNotes?: DayNote[];
+  trips?: Trip[];
 } {
   const parsed = JSON.parse(jsonText) as Partial<AppDataBackup>;
   if (!parsed || !Array.isArray(parsed.workouts)) {
@@ -98,5 +120,7 @@ export function parseBackup(jsonText: string): {
     workouts: parsed.workouts,
     catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0 ? parsed.catalog : DEFAULT_EXERCISE_CATALOG,
     circuits: Array.isArray(parsed.circuits) ? parsed.circuits : undefined,
+    dayNotes: Array.isArray(parsed.dayNotes) ? parsed.dayNotes : undefined,
+    trips: Array.isArray(parsed.trips) ? parsed.trips : undefined,
   };
 }

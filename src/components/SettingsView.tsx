@@ -1,16 +1,48 @@
 import { useRef, useState } from 'react';
-import { Download, Plus, Smartphone, Upload } from 'lucide-react';
-import { ExerciseCatalogItem, SavedHyroxCircuit, WorkoutSession } from '../types';
+import { Download, Plane, Plus, Smartphone, Trash2, Upload } from 'lucide-react';
+import { DayNote, ExerciseCatalogItem, SavedHyroxCircuit, Trip, WorkoutSession } from '../types';
+import { createId, formatDateEs } from '../utils/format';
 import { exportBackup, parseBackup } from '../utils/storage';
 
 interface SettingsViewProps {
   workouts: WorkoutSession[];
   catalog: ExerciseCatalogItem[];
   circuits: SavedHyroxCircuit[];
-  onImportData: (workouts: WorkoutSession[], catalog: ExerciseCatalogItem[], circuits?: SavedHyroxCircuit[]) => void;
+  dayNotes: DayNote[];
+  trips: Trip[];
+  onChangeTrips: (trips: Trip[]) => void;
+  onImportData: (
+    workouts: WorkoutSession[],
+    catalog: ExerciseCatalogItem[],
+    circuits?: SavedHyroxCircuit[],
+    dayNotes?: DayNote[],
+    trips?: Trip[]
+  ) => void;
 }
 
-export function SettingsView({ workouts, catalog, circuits, onImportData }: SettingsViewProps) {
+export function SettingsView({
+  workouts,
+  catalog,
+  circuits,
+  dayNotes,
+  trips,
+  onChangeTrips,
+  onImportData,
+}: SettingsViewProps) {
+  const [tripName, setTripName] = useState('');
+  const [tripFrom, setTripFrom] = useState('');
+  const [tripTo, setTripTo] = useState('');
+
+  const addTrip = () => {
+    const name = tripName.trim();
+    if (!name || !tripFrom) return;
+    const [startDate, endDate] = [tripFrom, tripTo || tripFrom].sort();
+    onChangeTrips([...trips, { id: createId(), name, startDate, endDate }]);
+    setTripName('');
+    setTripFrom('');
+    setTripTo('');
+  };
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const importModeRef = useRef<'replace' | 'add'>('replace');
@@ -29,7 +61,7 @@ export function SettingsView({ workouts, catalog, circuits, onImportData }: Sett
   };
 
   const handleExport = () => {
-    const json = exportBackup(workouts, catalog, circuits);
+    const json = exportBackup(workouts, catalog, circuits, dayNotes, trips);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -48,20 +80,32 @@ export function SettingsView({ workouts, catalog, circuits, onImportData }: Sett
       const parsed = parseBackup(text);
       if (importModeRef.current === 'add') {
         // Añadir: solo entra lo que no está ya (por id); no se borra nada
+        // Mismo id = el mismo entreno (p. ej. uno importado antes): se actualiza con la versión del archivo
+        const fileById = new Map(parsed.workouts.map((w) => [w.id, w]));
         const knownWorkouts = new Set(workouts.map((w) => w.id));
         const newWorkouts = parsed.workouts.filter((w) => !knownWorkouts.has(w.id));
+        const updated = workouts.filter((w) => fileById.has(w.id)).length;
+        const keptWorkouts = workouts.map((w) => fileById.get(w.id) ?? w);
         const knownExercises = new Set(catalog.map((c) => c.id));
         const newExercises = parsed.catalog.filter((c) => c.isCustom && !knownExercises.has(c.id));
         const knownCircuits = new Set(circuits.map((c) => c.id));
         const newCircuits = (parsed.circuits ?? []).filter((c) => !knownCircuits.has(c.id));
-        onImportData([...newWorkouts, ...workouts], [...newExercises, ...catalog], [...circuits, ...newCircuits]);
+        const knownNotes = new Set(dayNotes.map((n) => n.id));
+        const newNotes = (parsed.dayNotes ?? []).filter((n) => !knownNotes.has(n.id));
+        const knownTrips = new Set(trips.map((tr) => tr.id));
+        const newTrips = (parsed.trips ?? []).filter((tr) => !knownTrips.has(tr.id));
+        onImportData(
+          [...newWorkouts, ...keptWorkouts],
+          [...newExercises, ...catalog],
+          [...circuits, ...newCircuits],
+          [...dayNotes, ...newNotes],
+          [...trips, ...newTrips]
+        );
         setStatusMsg(
-          newWorkouts.length === 0
-            ? 'No había entrenamientos nuevos en el archivo (ya estaban todos).'
-            : `Añadidos ${newWorkouts.length} entrenamientos. No se ha borrado nada.`
+          `Añadidos ${newWorkouts.length} entrenamientos${updated ? ` y actualizados ${updated}` : ''}. No se ha borrado nada.`
         );
       } else {
-        onImportData(parsed.workouts, parsed.catalog, parsed.circuits);
+        onImportData(parsed.workouts, parsed.catalog, parsed.circuits, parsed.dayNotes, parsed.trips);
         setStatusMsg(`Importados ${parsed.workouts.length} entrenamientos correctamente.`);
       }
     } catch (err) {
@@ -118,6 +162,58 @@ export function SettingsView({ workouts, catalog, circuits, onImportData }: Sett
         {statusMsg && (
           <div style={{ fontSize: '0.82rem', color: '#34d399', fontWeight: 600 }}>{statusMsg}</div>
         )}
+      </div>
+
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Plane size={18} color="#a78bfa" />
+          <h3 className="card-title">Viajes</h3>
+        </div>
+        <p className="muted" style={{ margin: 0, fontSize: '0.84rem' }}>
+          Salen marcados en Historial → Semanas.
+        </p>
+        {[...trips]
+          .sort((a, b) => b.startDate.localeCompare(a.startDate))
+          .map((tr) => (
+            <div key={tr.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.86rem' }}>
+              <span style={{ flex: 1 }}>
+                <strong>{tr.name}</strong>
+                <span className="muted">
+                  {' · '}
+                  {formatDateEs(tr.startDate)}
+                  {tr.endDate !== tr.startDate ? ` – ${formatDateEs(tr.endDate)}` : ''}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="btn-danger-ghost"
+                onClick={() => window.confirm(`¿Borrar el viaje «${tr.name}»?`) && onChangeTrips(trips.filter((x) => x.id !== tr.id))}
+                aria-label={`Borrar ${tr.name}`}
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+          ))}
+        <input
+          className="input input-compact"
+          placeholder="Destino (p. ej. Japón)"
+          value={tripName}
+          onChange={(e) => setTripName(e.target.value)}
+        />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          <label className="muted" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
+            Desde
+            <input type="date" className="input input-compact" value={tripFrom} onChange={(e) => setTripFrom(e.target.value)} />
+          </label>
+          <label className="muted" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
+            Hasta
+            <input type="date" className="input input-compact" value={tripTo} onChange={(e) => setTripTo(e.target.value)} />
+          </label>
+        </div>
+        <button type="button" className="btn btn-secondary" onClick={addTrip} disabled={!tripName.trim() || !tripFrom}>
+          <Plus size={16} />
+          Añadir viaje
+        </button>
       </div>
 
       <div className="card">
