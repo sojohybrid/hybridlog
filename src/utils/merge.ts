@@ -101,6 +101,7 @@ export function applyGarminHints(workouts: WorkoutSession[], hints: GarminHint[]
           const bike = { ...next.bike };
           if (!num(bike.durationSeconds) && num(h.seconds)) (bike.durationSeconds = h.seconds), (changed = true);
           if (!num(bike.avgHr) && num(h.avgHr)) (bike.avgHr = h.avgHr), (changed = true);
+          if (!num(bike.maxHr) && num(h.maxHr)) (bike.maxHr = h.maxHr), (changed = true);
           next.bike = bike;
         }
         if (changed) {
@@ -126,6 +127,7 @@ export function applyGarminHints(workouts: WorkoutSession[], hints: GarminHint[]
       const next = { ...byId.get(w.id)! };
       let changed = false;
       if (!num(next.totalSeconds) && seconds) (next.totalSeconds = seconds), (changed = true);
+      if (!next.hyrox && !num(next.avgHr) && avg) (next.avgHr = avg), (next.maxHr = num(next.maxHr) || max || ''), (changed = true);
       if (next.hyrox && !num(next.hyrox.avgHr) && avg) {
         next.hyrox = { ...next.hyrox, avgHr: avg, maxHr: num(next.hyrox.maxHr) || max || '' };
         changed = true;

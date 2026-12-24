@@ -496,7 +496,7 @@ export function App() {
             {(draft.exercises || draft.type === 'otro') && (
               <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-                  Tiempo total del entreno
+                  Tiempo total y ppm del entreno
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   {(['h', 'min'] as const).map((unit) => {
@@ -521,6 +521,26 @@ export function App() {
                     );
                   })}
                 </div>
+                {/* PPM de la sesión (en Pierna + Hyrox van en la parte de Hyrox) */}
+                {!draft.hyrox && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    {(['avgHr', 'maxHr'] as const).map((k) => (
+                      <div key={k}>
+                        <label className="muted" style={{ fontSize: '0.72rem', fontWeight: 600 }}>
+                          {k === 'avgHr' ? 'PPM media' : 'PPM max'}
+                        </label>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          placeholder={k === 'avgHr' ? '120' : '160'}
+                          className="input input-compact tabular"
+                          value={draft[k] ?? ''}
+                          onChange={(e) => setDraft({ ...draft, [k]: e.target.value === '' ? '' : Number(e.target.value) })}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
             {/* Comentarios del entreno (todos los tipos). Los de carrera antiguos vivían en run.notes: se ven aquí y pasan a notes al editar */}

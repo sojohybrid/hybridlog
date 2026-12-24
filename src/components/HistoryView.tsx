@@ -264,6 +264,18 @@ export function HistoryView({
                     </div>
                   )}
 
+                  {!w.run && !w.bike && !w.hyrox && (w.avgHr || w.maxHr) ? (
+                    <div className="tabular" style={{ fontSize: '0.86rem' }}>
+                      <span className="muted">PPM media:</span> {w.avgHr || '--'}
+                      {w.maxHr ? (
+                        <>
+                          {' · '}
+                          <span className="muted">máx:</span> {w.maxHr}
+                        </>
+                      ) : null}
+                    </div>
+                  ) : null}
+
                   {w.bike && (
                     <div className="tabular" style={{ fontSize: '0.86rem' }}>
                       <span className="muted">Velocidad media:</span>{' '}
@@ -272,6 +284,12 @@ export function HistoryView({
                         <>
                           {' · '}
                           <span className="muted">PPM media:</span> {w.bike.avgHr} ppm
+                        </>
+                      ) : null}
+                      {w.bike.maxHr ? (
+                        <>
+                          {' · '}
+                          <span className="muted">máx:</span> {w.bike.maxHr} ppm
                         </>
                       ) : null}
                     </div>

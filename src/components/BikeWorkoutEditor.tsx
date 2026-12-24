@@ -67,18 +67,22 @@ export function BikeWorkoutEditor({ bike, onChange }: BikeWorkoutEditorProps) {
         </div>
       </div>
 
-      <div>
-        <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-          PPM media
-        </label>
-        <input
-          type="number"
-          inputMode="numeric"
-          placeholder="140"
-          className="input tabular"
-          value={bike.avgHr ?? ''}
-          onChange={(e) => onChange({ ...bike, avgHr: e.target.value === '' ? '' : Number(e.target.value) })}
-        />
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {(['avgHr', 'maxHr'] as const).map((k) => (
+          <div key={k}>
+            <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
+              {k === 'avgHr' ? 'PPM media' : 'PPM max'}
+            </label>
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder={k === 'avgHr' ? '140' : '165'}
+              className="input tabular"
+              value={bike[k] ?? ''}
+              onChange={(e) => onChange({ ...bike, [k]: e.target.value === '' ? '' : Number(e.target.value) })}
+            />
+          </div>
+        ))}
       </div>
 
       <div className="muted tabular" style={{ fontSize: '0.84rem' }}>

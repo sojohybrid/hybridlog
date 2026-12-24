@@ -101,6 +101,7 @@ export interface BikeData {
   durationSeconds: number | '';
   /** Opcional: los guardados antes no lo tienen */
   avgHr?: number | '';
+  maxHr?: number | '';
 }
 
 export type HyroxMode = 'circuito' | 'simulacro';
@@ -170,6 +171,9 @@ export interface WorkoutSession {
   durationMinutes?: number;
   /** Tiempo total del entreno en segundos (Torso, Pierna, Otro…); en carrera, bici y Hyrox, si falta, vale el suyo */
   totalSeconds?: number | '';
+  /** PPM de la sesión en Torso, Pierna y Otro (carrera, bici y Hyrox llevan las suyas) */
+  avgHr?: number | '';
+  maxHr?: number | '';
   exercises?: StrengthExerciseEntry[];
   run?: RunData;
   bike?: BikeData;
