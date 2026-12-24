@@ -298,7 +298,7 @@ export function WeeksView({
                 {km > 0 && <span style={{ fontWeight: 700, color: '#34d399' }}> · {kmLabel(km)}</span>}
               </div>
             </div>
-            {(counts.size > 0 || wkTrips.length > 0 || notes.length > 0) && (
+            {(counts.size > 0 || notes.length > 0) && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[...counts.entries()]
                   .sort(([a], [b]) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b))
@@ -319,15 +319,20 @@ export function WeeksView({
                     {n > 1 ? ` ×${n}` : ''}
                   </span>
                 ))}
-                {wkTrips.map((t) => (
-                  <TripBadge key={t.id} name={t.name} />
-                ))}
                 {notes.length > 0 && (
                   <span className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: '0.72rem' }}>
                     <StickyNote size={12} color="#facc15" />
                     {notes.length}
                   </span>
                 )}
+              </div>
+            )}
+            {/* Los viajes, en su propia fila debajo de los tipos de entreno */}
+            {wkTrips.length > 0 && (
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {wkTrips.map((t) => (
+                  <TripBadge key={t.id} name={t.name} />
+                ))}
               </div>
             )}
           </button>
