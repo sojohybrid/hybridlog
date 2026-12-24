@@ -25,6 +25,9 @@ interface WeeksViewProps {
   onMergeWorkouts: (merged: WorkoutSession, removeId: string) => void;
 }
 
+/** Orden de las etiquetas de cada semana: fuerza, Hyrox, cardio y otro */
+const TYPE_ORDER: WorkoutType[] = ['torso', 'pierna', 'piernahyrox', 'hyrox', 'run', 'bici', 'otro'];
+
 const kmLabel = (km: number) => `${km.toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`;
 
 function DeloadBadge() {
@@ -297,7 +300,9 @@ export function WeeksView({
             </div>
             {(counts.size > 0 || wkTrips.length > 0 || notes.length > 0) && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-                {[...counts.entries()].map(([type, n]) => (
+                {[...counts.entries()]
+                  .sort(([a], [b]) => TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b))
+                  .map(([type, n]) => (
                   <span
                     key={type}
                     style={{

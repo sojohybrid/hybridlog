@@ -35,8 +35,8 @@ export const WORKOUT_META: Record<
   bici: {
     label: 'Bici',
     shortLabel: 'Bici',
-    color: '#22d3ee',
-    bg: 'rgba(34, 211, 238, 0.14)',
+    color: '#a3e635',
+    bg: 'rgba(163, 230, 53, 0.14)',
     description: 'Tiempo y distancia',
   },
   piernahyrox: {

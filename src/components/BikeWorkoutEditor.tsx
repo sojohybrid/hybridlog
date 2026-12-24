@@ -82,7 +82,7 @@ export function BikeWorkoutEditor({ bike, onChange }: BikeWorkoutEditorProps) {
       </div>
 
       <div className="muted tabular" style={{ fontSize: '0.84rem' }}>
-        Velocidad media: <strong style={{ color: '#22d3ee' }}>{formatBikeSpeed(bike.distanceKm, bike.durationSeconds)}</strong>
+        Velocidad media: <strong style={{ color: '#a3e635' }}>{formatBikeSpeed(bike.distanceKm, bike.durationSeconds)}</strong>
       </div>
     </div>
   );

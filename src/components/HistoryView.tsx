@@ -127,7 +127,7 @@ export function HistoryView({
                   )}
                   {w.type === 'bici' && w.bike && (
                     <>
-                      <div style={{ fontWeight: 700, color: '#22d3ee' }}>
+                      <div style={{ fontWeight: 700, color: '#a3e635' }}>
                         {w.bike.distanceKm !== '' ? `${w.bike.distanceKm} km` : '-- km'}
                       </div>
                       <div className="muted">{formatDuration(w.bike.durationSeconds)}</div>
