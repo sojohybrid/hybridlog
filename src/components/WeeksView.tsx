@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plane, Plus, StickyNote, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Combine, Plane, Plus, StickyNote, X } from 'lucide-react';
 import { WORKOUT_META } from '../data/presets';
 import { DayNote, Trip, WorkoutSession, WorkoutType } from '../types';
 import { getTodayIso } from '../utils/format';
 import { countSessions, formatHours, isValidDate, runningKm, weekStartIso, workoutSeconds } from '../utils/running';
 import { addDaysIso, dayLabel, isoWeek, tripsBetween, weekDays, weekRangeLabel } from '../utils/weeks';
 import { HistoryView } from './HistoryView';
+import { findStrengthHyroxPair, mergeStrengthHyrox } from '../utils/merge';
 
 interface WeeksViewProps {
   workouts: WorkoutSession[];
@@ -17,6 +18,8 @@ interface WeeksViewProps {
   onEditWorkout: (workout: WorkoutSession) => void;
   onDeleteWorkout: (id: string) => void;
   onOpenRun?: (workout: WorkoutSession) => void;
+  /** Guarda `merged` (mismo id que el de fuerza) y borra `removeId` */
+  onMergeWorkouts: (merged: WorkoutSession, removeId: string) => void;
 }
 
 const kmLabel = (km: number) => `${km.toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`;
@@ -53,6 +56,7 @@ export function WeeksView({
   onEditWorkout,
   onDeleteWorkout,
   onOpenRun,
+  onMergeWorkouts,
 }: WeeksViewProps) {
   const [openWeek, setOpenWeek] = useState<string | null>(null);
   const today = getTodayIso();
@@ -183,6 +187,28 @@ export function WeeksView({
                   </button>
                 </div>
               ))}
+
+              {(() => {
+                const pair = findStrengthHyroxPair(dayWorkouts);
+                if (!pair) return null;
+                const [strength, hyrox] = pair;
+                const label = strength.type === 'pierna' ? 'Pierna + Hyrox' : `${strength.title} + Hyrox`;
+                return (
+                  <button
+                    type="button"
+                    className="pill"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start', color: '#f97316' }}
+                    onClick={() => {
+                      if (window.confirm(`¿Juntar «${strength.title}» y «${hyrox.title}» en un solo entreno «${label}»?`)) {
+                        onMergeWorkouts(mergeStrengthHyrox(strength, hyrox), hyrox.id);
+                      }
+                    }}
+                  >
+                    <Combine size={14} />
+                    Juntar en un entreno ({label})
+                  </button>
+                );
+              })()}
 
               {dayWorkouts.length > 0 && (
                 <HistoryView

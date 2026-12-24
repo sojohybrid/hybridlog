@@ -572,6 +572,9 @@ export function App() {
                 onEditWorkout={handleEditWorkout}
                 onDeleteWorkout={(id) => setWorkouts((prev) => prev.filter((w) => w.id !== id))}
                 onOpenRun={handleOpenRun}
+                onMergeWorkouts={(merged, removeId) =>
+                  setWorkouts((prev) => prev.filter((w) => w.id !== removeId).map((w) => (w.id === merged.id ? merged : w)))
+                }
               />
             ) : (
               <HistoryView
