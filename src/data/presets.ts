@@ -49,8 +49,8 @@ export const WORKOUT_META: Record<
   otro: {
     label: 'Otro',
     shortLabel: 'Otro',
-    color: '#94a3b8',
-    bg: 'rgba(148, 163, 184, 0.16)',
+    color: '#ef4444',
+    bg: 'rgba(239, 68, 68, 0.15)',
     description: 'Full body, movilidad o híbrido',
   },
 };
