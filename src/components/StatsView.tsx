@@ -1,17 +1,34 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Award, Activity, Clock, TrendingUp } from 'lucide-react';
 import { WorkoutSession } from '../types';
-import { formatDateEs, formatPace } from '../utils/format';
+import { formatDateEs, formatPace, getTodayIso } from '../utils/format';
 import { formatHours, weekStartIso, weeklyRunningKm } from '../utils/running';
+import { isoWeek } from '../utils/weeks';
+
+const RECENT_WEEKS = 8;
+
+/** «S51» (y el año si no es el actual) */
+function weekName(start: string, currentYear: number): string {
+  const { week, year } = isoWeek(start);
+  return year === currentYear ? `S${week}` : `S${week} · ${year}`;
+}
 
 interface StatsViewProps {
   workouts: WorkoutSession[];
 }
 
 export function StatsView({ workouts }: StatsViewProps) {
+  const [showAllHours, setShowAllHours] = useState(false);
+  const [showAllKm, setShowAllKm] = useState(false);
   const stats = useMemo(() => {
     // Semana = de lunes a domingo; km = todo lo corrido (carrera, cinta y lo de correr dentro de Hyrox)
-    const weeks = weeklyRunningKm(workouts, 8);
+    // Todas las semanas desde el primer entreno hasta la actual
+    const firstDate = workouts.reduce((a, w) => (w.date < a ? w.date : a), weekStartIso(getTodayIso()));
+    const thisMonday = weekStartIso(getTodayIso());
+    const [y1, m1, d1] = weekStartIso(firstDate).split('-').map(Number);
+    const [y2, m2, d2] = thisMonday.split('-').map(Number);
+    const span = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / (7 * 86400000)) + 1;
+    const weeks = weeklyRunningKm(workouts, Math.max(RECENT_WEEKS, span));
     const thisWeek = weeks[0];
     const weekWorkouts = workouts.filter((w) => weekStartIso(w.date) === thisWeek.start);
     const weekKm = thisWeek.km;
@@ -59,6 +76,7 @@ export function StatsView({ workouts }: StatsViewProps) {
       weekCount: weekWorkouts.length,
       weekKm,
       weeks,
+      currentYear: isoWeek(thisWeek.start).year,
       maxWeekKm: Math.max(...weeks.map((wk) => wk.km), 0),
       weekSeconds: thisWeek.seconds,
       maxWeekSeconds: Math.max(...weeks.map((wk) => wk.seconds), 0),
@@ -110,10 +128,16 @@ export function StatsView({ workouts }: StatsViewProps) {
         <div className="muted" style={{ fontSize: '0.74rem' }}>
           De lunes a domingo. Suma el tiempo total de todos los entrenos.
         </div>
-        {stats.weeks.map((wk, i) => (
-          <div key={wk.start} style={{ display: 'grid', gridTemplateColumns: '92px 1fr 70px', gap: 8, alignItems: 'center' }}>
+        {(showAllHours ? stats.weeks : stats.weeks.slice(0, RECENT_WEEKS)).map((wk, i) => (
+          <div key={wk.start} style={{ display: 'grid', gridTemplateColumns: '108px 1fr 70px', gap: 8, alignItems: 'center' }}>
             <span className="muted tabular" style={{ fontSize: '0.74rem', fontWeight: i === 0 ? 700 : 500 }}>
-              {i === 0 ? 'Esta semana' : wk.label}
+              {i === 0 ? (
+                'Esta semana'
+              ) : (
+                <>
+                  <span style={{ fontWeight: 700 }}>{weekName(wk.start, stats.currentYear)}</span> {wk.label.split(' – ')[0]}
+                </>
+              )}
             </span>
             <div style={{ height: 8, borderRadius: 999, background: 'var(--surface-2)', overflow: 'hidden' }}>
               <div
@@ -131,6 +155,11 @@ export function StatsView({ workouts }: StatsViewProps) {
             </span>
           </div>
         ))}
+        {stats.weeks.length > RECENT_WEEKS && (
+          <button type="button" className="pill" style={{ alignSelf: 'center' }} onClick={() => setShowAllHours((v) => !v)}>
+            {showAllHours ? 'Ver solo las últimas 8' : `Ver todas las semanas (${stats.weeks.length})`}
+          </button>
+        )}
       </div>
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -141,10 +170,16 @@ export function StatsView({ workouts }: StatsViewProps) {
         <div className="muted" style={{ fontSize: '0.74rem' }}>
           De lunes a domingo. Suma carreras, cinta, warm up y tramos de correr de Hyrox; la bici no cuenta.
         </div>
-        {stats.weeks.map((wk, i) => (
-          <div key={wk.start} style={{ display: 'grid', gridTemplateColumns: '92px 1fr 58px', gap: 8, alignItems: 'center' }}>
+        {(showAllKm ? stats.weeks : stats.weeks.slice(0, RECENT_WEEKS)).map((wk, i) => (
+          <div key={wk.start} style={{ display: 'grid', gridTemplateColumns: '108px 1fr 58px', gap: 8, alignItems: 'center' }}>
             <span className="muted tabular" style={{ fontSize: '0.74rem', fontWeight: i === 0 ? 700 : 500 }}>
-              {i === 0 ? 'Esta semana' : wk.label}
+              {i === 0 ? (
+                'Esta semana'
+              ) : (
+                <>
+                  <span style={{ fontWeight: 700 }}>{weekName(wk.start, stats.currentYear)}</span> {wk.label.split(' – ')[0]}
+                </>
+              )}
             </span>
             <div style={{ height: 8, borderRadius: 999, background: 'var(--surface-2)', overflow: 'hidden' }}>
               <div
@@ -162,6 +197,11 @@ export function StatsView({ workouts }: StatsViewProps) {
             </span>
           </div>
         ))}
+        {stats.weeks.length > RECENT_WEEKS && (
+          <button type="button" className="pill" style={{ alignSelf: 'center' }} onClick={() => setShowAllKm((v) => !v)}>
+            {showAllKm ? 'Ver solo las últimas 8' : `Ver todas las semanas (${stats.weeks.length})`}
+          </button>
+        )}
       </div>
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
