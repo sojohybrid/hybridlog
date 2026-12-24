@@ -2,6 +2,7 @@ import { Flame, Plus, Save, Trash2 } from 'lucide-react';
 import { HYROX_EXTRA_NAMES, HYROX_STATION_FIELDS, HYROX_STATION_TEMPLATES, HyroxStationFieldConfig } from '../data/presets';
 import { HyroxCircuit, HyroxData, HyroxMode, HyroxStationEntry, SavedHyroxCircuit } from '../types';
 import { createId, formatPaceInput } from '../utils/format';
+import { DurationFields } from './DurationFields';
 import { WarmUpFields } from './WarmUpFields';
 import { EmomFields } from './EmomFields';
 
@@ -167,17 +168,6 @@ export function HyroxWorkoutEditor({
     // Si el entreno está vacío, ocupa el circuito 1; si no, se añade como circuito nuevo
     const isEmpty = circuits.length === 1 && hyrox.stations.length === 0;
     onChange(withCircuits(base, isEmpty ? [{ ...loaded, id: 'main' }] : [...circuits, loaded]));
-  };
-
-  const totalMin =
-    typeof hyrox.totalDurationSeconds === 'number' ? Math.floor(hyrox.totalDurationSeconds / 60) : '';
-  const totalSec = typeof hyrox.totalDurationSeconds === 'number' ? hyrox.totalDurationSeconds % 60 : '';
-
-  const updateTotalDuration = (minStr: string, secStr: string) => {
-    const m = minStr === '' ? 0 : Math.max(0, Number(minStr));
-    const s = secStr === '' ? 0 : Math.max(0, Number(secStr));
-    const sum = m * 60 + s;
-    onChange({ ...hyrox, totalDurationSeconds: sum > 0 ? sum : '' });
   };
 
   const renderStation = (
@@ -376,35 +366,12 @@ export function HyroxWorkoutEditor({
       {/* Con Torso o Pierna el tiempo es el total del entreno, que se pone arriba (App) */}
       {!withStrength && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <DurationFields
+            label="Tiempo total"
+            seconds={hyrox.totalDurationSeconds}
+            onChange={(totalDurationSeconds) => onChange({ ...hyrox, totalDurationSeconds })}
+          />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <div>
-              <label className="muted" style={labelStyle}>
-                Min totales
-              </label>
-              <input
-                type="number"
-                inputMode="numeric"
-                placeholder="45"
-                className="input input-compact tabular"
-                value={totalMin}
-                onChange={(e) => updateTotalDuration(e.target.value, String(totalSec || ''))}
-              />
-            </div>
-
-            <div>
-              <label className="muted" style={labelStyle}>
-                Seg totales
-              </label>
-              <input
-                type="number"
-                inputMode="numeric"
-                placeholder="00"
-                className="input input-compact tabular"
-                value={totalSec}
-                onChange={(e) => updateTotalDuration(String(totalMin || ''), e.target.value)}
-              />
-            </div>
-
             <div>
               <label className="muted" style={labelStyle}>
                 PPM media

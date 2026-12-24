@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PIERNA_TEMPLATE, TORSO_TEMPLATES, WORKOUT_META } from './data/presets';
 import { BikeWorkoutEditor } from './components/BikeWorkoutEditor';
+import { DurationFields } from './components/DurationFields';
 import { HyroxWorkoutEditor } from './components/HyroxWorkoutEditor';
 import { HistoryView } from './components/HistoryView';
 import { RunWorkoutEditor } from './components/RunWorkoutEditor';
@@ -466,38 +467,13 @@ export function App() {
             {/* Tiempo total: en Torso, Pierna (+ Hyrox) y Otro (carrera, bici y Hyrox ya tienen el suyo) */}
             {(draft.exercises || draft.type === 'otro') && (
               <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-                  Tiempo total del entreno
-                </label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  {(['h', 'min'] as const).map((unit) => {
-                    const total = typeof draft.totalSeconds === 'number' ? draft.totalSeconds : 0;
-                    const h = Math.floor(total / 3600);
-                    const m = Math.floor((total % 3600) / 60);
-                    // Entrenos viejos: el tiempo que se apuntó en la parte de Hyrox, como pista
-                    const old = total ? 0 : Number(draft.hyrox?.totalDurationSeconds) || 0;
-                    const hint =
-                      unit === 'h'
-                        ? `${old ? Math.floor(old / 3600) : 1} h`
-                        : `${old ? Math.floor((old % 3600) / 60) : 15} min`;
-                    return (
-                      <input
-                        key={unit}
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        placeholder={hint}
-                        className="input input-compact tabular"
-                        value={(unit === 'h' ? h : m) || ''}
-                        onChange={(e) => {
-                          const v = Math.max(0, Number(e.target.value || 0));
-                          const sum = unit === 'h' ? v * 3600 + m * 60 : h * 3600 + v * 60;
-                          setDraft({ ...draft, totalSeconds: sum > 0 ? sum : '' });
-                        }}
-                      />
-                    );
-                  })}
-                </div>
+                <DurationFields
+                  label="Tiempo total del entreno"
+                  seconds={draft.totalSeconds}
+                  // Entrenos viejos: el tiempo que se apuntó en la parte de Hyrox, como pista
+                  hintSeconds={Number(draft.hyrox?.totalDurationSeconds) || undefined}
+                  onChange={(totalSeconds) => setDraft({ ...draft, totalSeconds })}
+                />
               </div>
             )}
             {draft.type === 'run' && draft.run && (

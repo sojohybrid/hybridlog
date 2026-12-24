@@ -3,7 +3,7 @@ import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
 import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
 import { WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
-import { formatHours, workoutSeconds } from '../utils/running';
+import { averagePace, formatHours, workoutSeconds } from '../utils/running';
 
 /** «2 km · 5:15» o «10:00 · 5:30» */
 function warmUpText(v: { warmUpDistanceKm?: number | ''; warmUpSeconds?: number | ''; warmUpPace?: string }): string {
@@ -240,7 +240,11 @@ export function HistoryView({
                           <span className="muted">{w.run.sessionType === 'tempo' ? 'Tempo:' : 'Series:'}</span>{' '}
                           {w.run.intervalsSpec ? `${w.run.intervalsSpec}` : ''}
                           {w.run.intervalsDistanceKm ? ` · ${w.run.intervalsDistanceKm} km` : ''}
-                          {w.run.intervalsPace ? ` · ${w.run.intervalsPace}` : ''}
+                          {averagePace(w.run.intervalPaces ?? [], w.run.intervalsSpec)
+                            ? ` · media ${averagePace(w.run.intervalPaces ?? [], w.run.intervalsSpec)}`
+                            : w.run.intervalsPace
+                              ? ` · ${w.run.intervalsPace}`
+                              : ''}
                           {w.run.intervalPaces?.some(Boolean) ? ` · ritmos ${w.run.intervalPaces.map((p) => p || '-').join(' / ')}` : ''}
                           {w.run.intervalsRestSec
                             ? ` · ${w.run.sessionType === 'tempo' ? 'recup.' : 'full rest'} ${w.run.intervalsRestSec}s`

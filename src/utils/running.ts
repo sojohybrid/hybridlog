@@ -142,3 +142,27 @@ export function weeklyRunningKm(
 export function countSessions(workouts: WorkoutSession[]): number {
   return new Set(workouts.map((w) => w.date)).size;
 }
+
+/**
+ * Ritmo medio de las series o bloques («3:52»); '' si no hay ninguno completo.
+ * Series por distancia (5x800): media de los ritmos. Bloques por tiempo (3x8 min): media de las velocidades.
+ * Bloques distintos («3 km + 2 km + 1 km»): cada uno pesa lo que mide.
+ */
+export function averagePace(paces: string[], spec?: string): string {
+  const secs = paces
+    .map((p) => /^(\d{1,2}):([0-5]\d)$/.exec(p))
+    .filter((m): m is RegExpExecArray => Boolean(m))
+    .map((m) => Number(m[1]) * 60 + Number(m[2]))
+    .filter((s) => s > 0);
+  if (!secs.length) return '';
+  const byTime = /min|['’′]/i.test(spec ?? '');
+  const sizes = (spec ?? '').split('+').map((part) => Number(/\d+(?:[.,]\d+)?/.exec(part)?.[0].replace(',', '.') ?? 0));
+  const useSizes = sizes.length > 1 && sizes.length === secs.length && paces.length === secs.length && sizes.every((x) => x > 0);
+  const weight = (i: number) => (useSizes ? sizes[i] : 1);
+  const totalWeight = secs.reduce((a, _, i) => a + weight(i), 0);
+  const avg = byTime
+    ? totalWeight / secs.reduce((a, s, i) => a + weight(i) / s, 0)
+    : secs.reduce((a, s, i) => a + s * weight(i), 0) / totalWeight;
+  const total = Math.round(avg);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}

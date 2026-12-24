@@ -2,6 +2,8 @@ import { Minus, Plus } from 'lucide-react';
 import { RUN_SESSION_LABELS } from '../data/presets';
 import { RunData, RunSessionType } from '../types';
 import { calculatePaceSecPerKm, formatPace, formatPaceInput } from '../utils/format';
+import { DurationFields } from './DurationFields';
+import { averagePace } from '../utils/running';
 import { WarmUpFields } from './WarmUpFields';
 
 interface RunWorkoutEditorProps {
@@ -10,21 +12,12 @@ interface RunWorkoutEditorProps {
 }
 
 export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
-  const totalSec = typeof run.durationSeconds === 'number' ? run.durationSeconds : 0;
-  const hours = Math.floor(totalSec / 3600);
-  const mins = Math.floor((totalSec % 3600) / 60);
-  const secs = totalSec % 60;
-
-  const updateTimePart = (h: number, m: number, s: number) => {
-    const nextSec = Math.max(0, h) * 3600 + Math.max(0, m) * 60 + Math.max(0, s);
-    const nextDuration = nextSec > 0 ? nextSec : '';
-    const pace = calculatePaceSecPerKm(run.distanceKm, nextDuration);
+  const updateDuration = (durationSeconds: number | '') =>
     onChange({
       ...run,
-      durationSeconds: nextDuration,
-      avgPaceSecPerKm: pace,
+      durationSeconds,
+      avgPaceSecPerKm: calculatePaceSecPerKm(run.distanceKm, durationSeconds),
     });
-  };
 
   const updateDistance = (raw: string) => {
     const dist = raw === '' ? '' : Number(raw);
@@ -37,7 +30,14 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
   };
 
   // Ritmo de cada serie: al empezar, tantas casillas como diga "6x1000"
+  const isTempo = run.sessionType === 'tempo';
   const paces = run.intervalPaces ?? [];
+  // Con algún ritmo puesto, el ritmo general es la media de todos (deja de escribirse a mano)
+  const autoPace = averagePace(paces, run.intervalsSpec);
+  const setPaces = (next: string[]) =>
+    onChange({ ...run, intervalPaces: next, intervalsPace: averagePace(next, run.intervalsSpec) || run.intervalsPace });
+  const setSpec = (intervalsSpec: string) =>
+    onChange({ ...run, intervalsSpec, intervalsPace: averagePace(paces, intervalsSpec) || run.intervalsPace });
   const addPace = () => {
     if (paces.length === 0) {
       const n = Number(/^\s*(\d+)\s*[x×]/i.exec(run.intervalsSpec ?? '')?.[1] ?? 0);
@@ -48,7 +48,54 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
     }
     onChange({ ...run, intervalPaces: [...paces, ''] });
   };
-  const removePace = () => onChange({ ...run, intervalPaces: paces.slice(0, -1) });
+  const removePace = () => setPaces(paces.slice(0, -1));
+
+  const pacesBlock = (
+    <div>
+      <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
+        {isTempo ? 'Ritmo de cada bloque' : 'Ritmo de cada serie'} (la media se calcula sola)
+      </span>
+      {paces.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 6 }}>
+          {paces.map((p, i) => (
+            <div key={i}>
+              <span className="muted tabular" style={{ fontSize: '0.62rem', display: 'block', marginBottom: 2 }}>
+                {isTempo ? 'Bloque' : 'Serie'} {i + 1}
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                placeholder={isTempo ? '4:35' : '4:05'}
+                className="input input-compact tabular"
+                value={p}
+                onChange={(e) =>
+                  setPaces(paces.map((x, j) => (j === i ? formatPaceInput(e.target.value) : x)))
+                }
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button
+          type="button"
+          className="pill"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+          onClick={addPace}
+        >
+          <Plus size={13} />
+          {paces.length === 0 ? `Poner ritmo por ${isTempo ? 'bloque' : 'serie'}` : isTempo ? 'Bloque' : 'Serie'}
+        </button>
+        {paces.length > 0 && (
+          <button type="button" className="pill" onClick={removePace} aria-label={isTempo ? 'Quitar el último bloque' : 'Quitar la última serie'}>
+            <Minus size={13} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -124,37 +171,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
           />
         </div>
 
-        <div>
-          <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-            Tiempo total (horas : min : seg)
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="0 h"
-              className="input input-compact"
-              value={hours || ''}
-              onChange={(e) => updateTimePart(Number(e.target.value || 0), mins, secs)}
-            />
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="45 m"
-              className="input input-compact"
-              value={mins || ''}
-              onChange={(e) => updateTimePart(hours, Number(e.target.value || 0), secs)}
-            />
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="00 s"
-              className="input input-compact"
-              value={secs || ''}
-              onChange={(e) => updateTimePart(hours, mins, Number(e.target.value || 0))}
-            />
-          </div>
-        </div>
+        <DurationFields label="Tiempo total" seconds={run.durationSeconds} onChange={updateDuration} />
 
         {/* PPM del entreno completo, en todos los tipos */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -212,12 +229,12 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                     placeholder="Ej: 6x1000, 10x400..."
                     className="input"
                     value={run.intervalsSpec ?? ''}
-                    onChange={(e) => onChange({ ...run, intervalsSpec: e.target.value })}
+                    onChange={(e) => setSpec(e.target.value)}
                   />
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <div>
                       <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                        Ritmo
+                        {autoPace ? 'Ritmo medio (calculado)' : 'Ritmo'}
                       </span>
                       <input
                         type="text"
@@ -225,7 +242,8 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                         maxLength={4}
                         placeholder="4:05"
                         className="input input-compact"
-                        value={run.intervalsPace ?? ''}
+                        readOnly={Boolean(autoPace)}
+                        value={autoPace || (run.intervalsPace ?? '')}
                         onChange={(e) => onChange({ ...run, intervalsPace: formatPaceInput(e.target.value) })}
                       />
                     </div>
@@ -249,52 +267,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                     </div>
                   </div>
 
-                  <div>
-                    <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                      Ritmo de cada serie (opcional)
-                    </span>
-                    {paces.length > 0 && (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginBottom: 6 }}>
-                        {paces.map((p, i) => (
-                          <div key={i}>
-                            <span className="muted tabular" style={{ fontSize: '0.62rem', display: 'block', marginBottom: 2 }}>
-                              Serie {i + 1}
-                            </span>
-                            <input
-                              type="text"
-                              inputMode="numeric"
-                              maxLength={4}
-                              placeholder={run.intervalsPace || '4:05'}
-                              className="input input-compact tabular"
-                              value={p}
-                              onChange={(e) =>
-                                onChange({
-                                  ...run,
-                                  intervalPaces: paces.map((x, j) => (j === i ? formatPaceInput(e.target.value) : x)),
-                                })
-                              }
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button
-                        type="button"
-                        className="pill"
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                        onClick={addPace}
-                      >
-                        <Plus size={13} />
-                        {paces.length === 0 ? 'Poner ritmo por serie' : 'Serie'}
-                      </button>
-                      {paces.length > 0 && (
-                        <button type="button" className="pill" onClick={removePace} aria-label="Quitar la última serie">
-                          <Minus size={13} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                  {pacesBlock}
                 </div>
               </div>
             )}
@@ -314,7 +287,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                       placeholder="3x10 min"
                       className="input input-compact"
                       value={run.intervalsSpec ?? ''}
-                      onChange={(e) => onChange({ ...run, intervalsSpec: e.target.value })}
+                      onChange={(e) => setSpec(e.target.value)}
                     />
                   </div>
                   <div>
@@ -346,7 +319,8 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                       onChange={(e) => onChange({ ...run, intervalsRestPace: formatPaceInput(e.target.value) })}
                     />
                   </div>
-                </div>                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <div>
                     <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
                       Distancia (km)
@@ -368,7 +342,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                   </div>
                   <div>
                     <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                      Ritmo
+                      {autoPace ? 'Ritmo medio (calculado)' : 'Ritmo'}
                     </span>
                     <input
                       type="text"
@@ -376,11 +350,13 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                       maxLength={4}
                       placeholder="4:15"
                       className="input input-compact"
-                      value={run.intervalsPace ?? ''}
+                      readOnly={Boolean(autoPace)}
+                        value={autoPace || (run.intervalsPace ?? '')}
                       onChange={(e) => onChange({ ...run, intervalsPace: formatPaceInput(e.target.value) })}
                     />
                   </div>
                 </div>
+                <div style={{ marginTop: 8 }}>{pacesBlock}</div>
               </div>
             )}
 
