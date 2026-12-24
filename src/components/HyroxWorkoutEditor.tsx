@@ -2,6 +2,7 @@ import { Flame, Plus, Save, Trash2 } from 'lucide-react';
 import { HYROX_EXTRA_NAMES, HYROX_STATION_FIELDS, HYROX_STATION_TEMPLATES, HyroxStationFieldConfig } from '../data/presets';
 import { HyroxCircuit, HyroxData, HyroxMode, HyroxStationEntry, SavedHyroxCircuit } from '../types';
 import { createId, formatPaceInput } from '../utils/format';
+import { WarmUpFields } from './WarmUpFields';
 import { EmomFields } from './EmomFields';
 
 interface HyroxWorkoutEditorProps {
@@ -433,38 +434,7 @@ export function HyroxWorkoutEditor({
         <span className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
           Warm up
         </span>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <div>
-            <label className="muted" style={labelStyle}>
-              Distancia (km)
-            </label>
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              placeholder="2"
-              className="input input-compact tabular"
-              value={hyrox.warmUpDistanceKm ?? ''}
-              onChange={(e) =>
-                onChange({ ...hyrox, warmUpDistanceKm: e.target.value === '' ? '' : Number(e.target.value) })
-              }
-            />
-          </div>
-          <div>
-            <label className="muted" style={labelStyle}>
-              Ritmo
-            </label>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="5:15"
-              className="input input-compact tabular"
-              value={hyrox.warmUpPace ?? ''}
-              onChange={(e) => onChange({ ...hyrox, warmUpPace: formatPaceInput(e.target.value) })}
-            />
-          </div>
-        </div>
+        <WarmUpFields value={hyrox} labelStyle={labelStyle} onChange={(v) => onChange({ ...hyrox, ...v })} />
       </div>
 
       {hyrox.stations.length === 0 && circuits.length === 1 && (

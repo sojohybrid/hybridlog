@@ -32,7 +32,7 @@ const HYROX_EXERCISE_RE = /wall\s*-?\s*balls?|\brow\s*-?\s*erg\b|\brow\b|ski\s*-
 export function isPiernaWithHyrox(w: WorkoutSession, catalog: ExerciseCatalogItem[]): boolean {
   if (w.type !== 'pierna') return false;
   const h = w.hyrox;
-  if (h && (h.stations?.length || h.extraCircuits?.length || h.extras?.length || h.warmUpDistanceKm)) return true;
+  if (h && (h.stations?.length || h.extraCircuits?.length || h.extras?.length || h.warmUpDistanceKm || h.warmUpSeconds)) return true;
   const hyroxIds = new Set(catalog.filter((c) => c.group === 'hyrox').map((c) => c.id));
   return (w.exercises ?? []).some((ex) => hyroxIds.has(ex.exerciseId) || HYROX_EXERCISE_RE.test(ex.exerciseName ?? ''));
 }

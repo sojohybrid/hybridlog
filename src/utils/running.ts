@@ -16,6 +16,20 @@ function stationKm(st: HyroxStationEntry): number {
   return m[2]?.toLowerCase() === 'km' ? value : value / 1000;
 }
 
+/** «5:15» → 315 s/km (0 si no se entiende) */
+export function paceToSec(pace?: string): number {
+  const m = /^\s*(\d+):(\d{1,2})\s*$/.exec(pace ?? '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+}
+
+/** Km del warm up: los puestos, o si se hizo por tiempo, tiempo ÷ ritmo */
+export function warmUpKm(v: { warmUpDistanceKm?: number | ''; warmUpSeconds?: number | ''; warmUpPace?: string }): number {
+  const km = positive(v.warmUpDistanceKm);
+  if (km) return km;
+  const pace = paceToSec(v.warmUpPace);
+  return pace ? positive(v.warmUpSeconds) / pace : 0;
+}
+
 /**
  * Km corridos en un entreno: la carrera (exterior o cinta), el warm up de Hyrox
  * y las estaciones de correr de Hyrox multiplicadas por las rondas de su circuito. La bici no cuenta.
@@ -24,7 +38,7 @@ export function runningKm(w: WorkoutSession): number {
   let km = w.run ? positive(w.run.distanceKm) : 0;
   const h = w.hyrox;
   if (h) {
-    km += positive(h.warmUpDistanceKm);
+    km += warmUpKm(h);
     const isSimulacro = h.mode === 'simulacro';
     const circuits = [{ rounds: h.rounds, stations: h.stations }, ...(isSimulacro ? [] : h.extraCircuits ?? [])];
     for (const c of circuits) {

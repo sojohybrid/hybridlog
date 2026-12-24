@@ -5,6 +5,12 @@ import { WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
 import { formatHours, workoutSeconds } from '../utils/running';
 
+/** «2 km · 5:15» o «10:00 · 5:30» */
+function warmUpText(v: { warmUpDistanceKm?: number | ''; warmUpSeconds?: number | ''; warmUpPace?: string }): string {
+  const amount = v.warmUpDistanceKm ? `${v.warmUpDistanceKm} km` : v.warmUpSeconds ? formatDuration(v.warmUpSeconds) : '';
+  return [amount, v.warmUpPace].filter(Boolean).join(' · ');
+}
+
 interface HistoryViewProps {
   workouts: WorkoutSession[];
   onRepeatWorkout: (workout: WorkoutSession) => void;
@@ -217,11 +223,9 @@ export function HistoryView({
                         )}
                       </div>
 
-                      {(w.run.warmUpDistanceKm || w.run.warmUpPace) && (
+                      {(w.run.warmUpDistanceKm || w.run.warmUpSeconds || w.run.warmUpPace) && (
                         <div className="tabular">
-                          <span className="muted">Warm up:</span>{' '}
-                          {w.run.warmUpDistanceKm ? `${w.run.warmUpDistanceKm} km` : ''}
-                          {w.run.warmUpPace ? ` · ${w.run.warmUpPace}` : ''}
+                          <span className="muted">Warm up:</span> {warmUpText(w.run)}
                         </div>
                       )}
 
@@ -243,8 +247,9 @@ export function HistoryView({
                           {w.run.intervalsAvgHr ? ` · ${w.run.intervalsAvgHr} ppm` : ''}
                           {w.run.intervalsMaxHr ? ` · max ${w.run.intervalsMaxHr} ppm` : ''}
                           {w.run.intervalsRestSec
-                            ? ` · ${w.run.sessionType === 'tempo' ? 'recup.' : 'rest'} ${w.run.intervalsRestSec}s`
+                            ? ` · ${w.run.sessionType === 'tempo' ? 'recup.' : 'full rest'} ${w.run.intervalsRestSec}s`
                             : ''}
+                          {w.run.sessionType === 'tempo' && w.run.intervalsRestPace ? ` @ ${w.run.intervalsRestPace}` : ''}
                         </div>
                       )}
 
@@ -289,12 +294,9 @@ export function HistoryView({
                           {formatDuration(h.totalDurationSeconds)} · PPM: {h.avgHr !== '' ? `${h.avgHr}` : '--'}
                           {h.maxHr ? ` · máx ${h.maxHr}` : ''}
                         </div>
-                        {(h.warmUpDistanceKm || h.warmUpPace) && (
+                        {(h.warmUpDistanceKm || h.warmUpSeconds || h.warmUpPace) && (
                           <div className="tabular">
-                            <span className="muted">Warm up:</span>{' '}
-                            {h.warmUpDistanceKm ? `${h.warmUpDistanceKm} km` : ''}
-                            {h.warmUpDistanceKm && h.warmUpPace ? ' · ' : ''}
-                            {h.warmUpPace ?? ''}
+                            <span className="muted">Warm up:</span> {warmUpText(h)}
                           </div>
                         )}
                         {[

@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import { RUN_SESSION_LABELS } from '../data/presets';
 import { RunData, RunSessionType } from '../types';
 import { calculatePaceSecPerKm, formatPace, formatPaceInput } from '../utils/format';
+import { WarmUpFields } from './WarmUpFields';
 
 interface RunWorkoutEditorProps {
   run: RunData;
@@ -79,7 +80,10 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
           Tipo de sesión
         </span>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {(Object.keys(RUN_SESSION_LABELS) as RunSessionType[]).map((key) => (
+          {(Object.keys(RUN_SESSION_LABELS) as RunSessionType[])
+            // «Recuperación» ya no se ofrece (Alex, 24-12); los guardados así se siguen viendo
+            .filter((key) => key !== 'recuperacion' || run.sessionType === 'recuperacion')
+            .map((key) => (
             <button
               key={key}
               type="button"
@@ -126,41 +130,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
               <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, marginBottom: 6 }}>
                 WARM UP
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div>
-                  <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                    Distancia (km)
-                  </span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    placeholder="2.5"
-                    className="input input-compact"
-                    value={run.warmUpDistanceKm ?? ''}
-                    onChange={(e) =>
-                      onChange({
-                        ...run,
-                        warmUpDistanceKm: e.target.value === '' ? '' : Number(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                    Ritmo
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="5:15"
-                    className="input input-compact"
-                    value={run.warmUpPace ?? ''}
-                    onChange={(e) => onChange({ ...run, warmUpPace: formatPaceInput(e.target.value) })}
-                  />
-                </div>
-              </div>
+              <WarmUpFields value={run} onChange={(v) => onChange({ ...run, ...v })} />
             </div>
 
             {run.sessionType === 'series' && (
@@ -193,7 +163,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                     </div>
                     <div>
                       <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                        Rest (seg)
+                        Full rest (seg)
                       </span>
                       <input
                         type="number"
@@ -303,7 +273,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                   TEMPO / UMBRAL
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
-                  <div>
+                  <div style={{ gridColumn: '1 / -1' }}>
                     <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
                       Bloques
                     </span>
@@ -328,6 +298,20 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                       onChange={(e) =>
                         onChange({ ...run, intervalsRestSec: e.target.value === '' ? '' : Number(e.target.value) })
                       }
+                    />
+                  </div>
+                  <div>
+                    <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
+                      Ritmo recup.
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="6:00"
+                      className="input input-compact"
+                      value={run.intervalsRestPace ?? ''}
+                      onChange={(e) => onChange({ ...run, intervalsRestPace: formatPaceInput(e.target.value) })}
                     />
                   </div>
                 </div>                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>

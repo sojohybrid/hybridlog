@@ -74,6 +74,8 @@ export interface RunData {
   avgHr: number | '';
   maxHr?: number | '';
   warmUpDistanceKm?: number | '';
+  /** Warm up por tiempo (en vez de km) */
+  warmUpSeconds?: number | '';
   warmUpPace?: string;
   intervalsSpec?: string;
   intervalsDistanceKm?: number | '';
@@ -83,6 +85,8 @@ export interface RunData {
   intervalsAvgHr?: number | '';
   intervalsMaxHr?: number | '';
   intervalsRestSec?: number | '';
+  /** Tempo: ritmo de la recuperación (se trota) */
+  intervalsRestPace?: string;
   coolDownDistanceKm?: number | '';
   coolDownPace?: string;
   effort?: number;
@@ -122,6 +126,8 @@ export interface HyroxData {
   mode: HyroxMode;
   /** Warm up corriendo antes del Hyrox (opcional; cuenta en los km semanales) */
   warmUpDistanceKm?: number | '';
+  /** Warm up por tiempo (en vez de km); los km salen del ritmo */
+  warmUpSeconds?: number | '';
   warmUpPace?: string;
   rounds: number | '';
   /** Descanso entre rondas en segundos (solo modo circuito; opcional en los guardados antes) */
