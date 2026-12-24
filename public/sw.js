@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hybridlog-v4';
+const CACHE_NAME = 'hybridlog-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
