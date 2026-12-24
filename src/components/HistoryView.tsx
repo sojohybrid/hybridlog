@@ -300,6 +300,9 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
                                     st.emom
                                       ? `${st.emom.minutes || '-'} min · Pares ${st.emom.evenReps || '-'}×${st.emom.evenWeightKg || '-'}kg · Impares ${st.emom.oddReps || '-'}×${st.emom.oddWeightKg || '-'}kg`
                                       : '',
+                                    st.intervals
+                                      ? `${st.intervals.series ? `${st.intervals.series} series · ` : ''}${st.intervals.reps !== '' ? st.intervals.reps : '-'} WB · ${st.intervals.weightKg !== '' ? st.intervals.weightKg : '-'}kg`
+                                      : '',
                                     st.weightKg !== '' ? `${st.weightKg}kg` : '',
                                     st.pace ?? '',
                                     typeof st.durationSeconds === 'number' && st.durationSeconds > 0

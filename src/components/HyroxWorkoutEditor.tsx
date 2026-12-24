@@ -142,6 +142,7 @@ export function HyroxWorkoutEditor({
         pace: st.pace,
         byTime: st.byTime,
         emom: st.emom,
+        intervals: st.intervals,
         completed: false,
       })),
     });
@@ -215,6 +216,7 @@ export function HyroxWorkoutEditor({
                 pace: nextCfg.showPace ? st.pace ?? '' : '',
                 byTime: false,
                 emom: found?.emom,
+                intervals: found?.intervals,
                 durationSeconds: '',
               });
             }}
@@ -245,7 +247,36 @@ export function HyroxWorkoutEditor({
           </div>
         )}
 
-        {st.emom ? (
+        {st.intervals ? (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+            {(
+              [
+                ['Series', 'series', '10', 'numeric'],
+                ['Wall balls (total)', 'reps', '120', 'numeric'],
+                ['Kg', 'weightKg', '6', 'decimal'],
+              ] as const
+            ).map(([label, key, placeholder, mode]) => (
+              <div key={key}>
+                <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
+                  {label}
+                </span>
+                <input
+                  type="number"
+                  inputMode={mode}
+                  placeholder={placeholder}
+                  className="input input-compact tabular"
+                  value={st.intervals?.[key] ?? ''}
+                  onChange={(e) =>
+                    st.intervals &&
+                    onUpdate({
+                      intervals: { ...st.intervals, [key]: e.target.value === '' ? '' : Number(e.target.value) },
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </div>
+        ) : st.emom ? (
           <EmomFields emom={st.emom} onChange={(patch) => st.emom && onUpdate({ emom: { ...st.emom, ...patch } })} />
         ) : (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>

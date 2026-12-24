@@ -95,7 +95,6 @@ export const DEFAULT_EXERCISE_CATALOG: ExerciseCatalogItem[] = [
 
   // Hyrox
   { id: 'emom-wall-balls', name: 'EMOM Wall Balls (pares / impares)', group: 'hyrox' },
-  { id: 'mini-circuito-row-lunges-wb', name: 'Mini circuito: Row + Lunges + Wall Balls', group: 'hyrox' },
   { id: 'wall-balls-30-30', name: "Wall Balls (30'' ON + 30'' OFF)", group: 'hyrox' },
 ];
 
@@ -250,5 +249,13 @@ export const HYROX_STATION_TEMPLATES: Omit<HyroxStationEntry, 'id'>[] = [
     durationSeconds: '',
     completed: false,
     emom: { minutes: 10, evenReps: 15, evenWeightKg: 9, oddReps: 15, oddWeightKg: 6, completed: false },
+  },
+  {
+    stationName: "Wall Balls 30'' ON + 30'' OFF",
+    target: '',
+    weightKg: '',
+    durationSeconds: '',
+    completed: false,
+    intervals: { series: '', reps: '', weightKg: 6 },
   },
 ];

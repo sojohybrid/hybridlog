@@ -110,6 +110,8 @@ export interface HyroxStationEntry {
   byTime?: boolean;
   /** Solo en la estación "EMOM Wall Balls": sustituye a distancia/reps, kg y tiempo */
   emom?: EmomWallBallsConfig;
+  /** Solo en la estación de Wall Balls 30'' ON + 30'' OFF: series, total de wall balls y kg */
+  intervals?: WallBallsIntervalsConfig;
   completed: boolean;
   notes?: string;
 }
