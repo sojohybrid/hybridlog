@@ -141,7 +141,7 @@ export function HistoryView({
                           : `${w.hyrox.rounds ? `${w.hyrox.rounds}×` : ''}${w.hyrox.stations.length} est.`}
                       </div>
                       <div className="muted">
-                        {w.totalSeconds ? formatHours(workoutSeconds(w)) : formatDuration(w.hyrox.totalDurationSeconds)}
+                        {w.totalSeconds || w.exercises ? formatHours(workoutSeconds(w)) : formatDuration(w.hyrox.totalDurationSeconds)}
                       </div>
                     </>
                   )}
@@ -291,10 +291,11 @@ export function HistoryView({
                     return (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.85rem' }}>
                         <div className="muted">
-                          Modo: {isCircuit ? 'Circuito' : h.mode === 'simulacro' ? 'Simulacro' : h.mode} · Tiempo:{' '}
-                          {formatDuration(h.totalDurationSeconds)}
-                          {/* Con Torso o Pierna no: las ppm serían las de toda la sesión */}
-                          {w.exercises ? '' : ` · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
+                          Modo: {isCircuit ? 'Circuito' : h.mode === 'simulacro' ? 'Simulacro' : h.mode}
+                          {/* Con Torso o Pierna no: el tiempo y las ppm serían los de toda la sesión */}
+                          {w.exercises
+                            ? ''
+                            : ` · Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
                         </div>
                         {(h.warmUpDistanceKm || h.warmUpSeconds || h.warmUpPace) && (
                           <div className="tabular">

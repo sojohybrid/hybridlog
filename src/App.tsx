@@ -474,13 +474,19 @@ export function App() {
                     const total = typeof draft.totalSeconds === 'number' ? draft.totalSeconds : 0;
                     const h = Math.floor(total / 3600);
                     const m = Math.floor((total % 3600) / 60);
+                    // Entrenos viejos: el tiempo que se apuntó en la parte de Hyrox, como pista
+                    const old = total ? 0 : Number(draft.hyrox?.totalDurationSeconds) || 0;
+                    const hint =
+                      unit === 'h'
+                        ? `${old ? Math.floor(old / 3600) : 1} h`
+                        : `${old ? Math.floor((old % 3600) / 60) : 15} min`;
                     return (
                       <input
                         key={unit}
                         type="number"
                         inputMode="numeric"
                         min={0}
-                        placeholder={unit === 'h' ? '1 h' : '15 min'}
+                        placeholder={hint}
                         className="input input-compact tabular"
                         value={(unit === 'h' ? h : m) || ''}
                         onChange={(e) => {

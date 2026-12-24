@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Award, Activity, Clock, TrendingUp } from 'lucide-react';
+import { Award, Activity, CalendarDays, Clock, TrendingUp } from 'lucide-react';
 import { WorkoutSession } from '../types';
 import { formatDateEs, formatPace, getTodayIso } from '../utils/format';
-import { countSessions, formatHours, isValidDate, weekStartIso, weeklyRunningKm } from '../utils/running';
+import { countSessions, formatHours, isValidDate, runningKm, weekStartIso, weeklyRunningKm, workoutSeconds } from '../utils/running';
 import { isoWeek } from '../utils/weeks';
 
 const RECENT_WEEKS = 8;
@@ -32,6 +32,20 @@ export function StatsView({ workouts }: StatsViewProps) {
     const thisWeek = weeks[0];
     const weekWorkouts = workouts.filter((w) => isValidDate(w.date) && weekStartIso(w.date) === thisWeek.start);
     const weekKm = thisWeek.km;
+
+    // Totales por año, contando semanas enteras (la S1 de 2026 empieza el lunes 29/12/2025)
+    const byYear = new Map<number, WorkoutSession[]>([[isoWeek(thisWeek.start).year, []]]);
+    for (const w of workouts) {
+      if (!isValidDate(w.date)) continue;
+      const { year } = isoWeek(w.date);
+      byYear.set(year, [...(byYear.get(year) ?? []), w]);
+    }
+    const years = Array.from(byYear, ([year, list]) => ({
+      year,
+      count: countSessions(list),
+      seconds: list.reduce((a, w) => a + workoutSeconds(w), 0),
+      km: list.reduce((a, w) => a + runningKm(w), 0),
+    })).sort((a, b) => b.year - a.year);
 
     const exercisePRs = new Map<
       string,
@@ -75,6 +89,7 @@ export function StatsView({ workouts }: StatsViewProps) {
       totalWorkouts: countSessions(workouts),
       weekCount: countSessions(weekWorkouts),
       weekKm,
+      years,
       weeks,
       currentYear: isoWeek(thisWeek.start).year,
       maxWeekKm: Math.max(...weeks.map((wk) => wk.km), 0),
@@ -119,6 +134,31 @@ export function StatsView({ workouts }: StatsViewProps) {
           </div>
         </div>
       </div>
+
+      {stats.years.map((y) => (
+        <div key={y.year} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <CalendarDays size={18} color="#facc15" />
+            <h3 className="card-title">Total {y.year}</h3>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', justifyContent: 'space-between', gap: 8 }}>
+            {[
+              { label: 'Entrenos', value: String(y.count) },
+              { label: 'Horas', value: formatHours(y.seconds) },
+              { label: 'Km corriendo', value: y.km.toFixed(1) },
+            ].map((x) => (
+              <div key={x.label}>
+                <div className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                  {x.label}
+                </div>
+                <div className="tabular" style={{ fontSize: '1.2rem', fontWeight: 800, marginTop: 2, whiteSpace: 'nowrap' }}>
+                  {x.value}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

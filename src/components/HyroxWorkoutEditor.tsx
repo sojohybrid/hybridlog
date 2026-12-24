@@ -373,69 +373,68 @@ export function HyroxWorkoutEditor({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <div>
-            <label className="muted" style={labelStyle}>
-              {withStrength ? 'Min del Hyrox' : 'Min totales'}
-            </label>
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="45"
-              className="input input-compact tabular"
-              value={totalMin}
-              onChange={(e) => updateTotalDuration(e.target.value, String(totalSec || ''))}
-            />
+      {/* Con Torso o Pierna el tiempo es el total del entreno, que se pone arriba (App) */}
+      {!withStrength && (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div>
+              <label className="muted" style={labelStyle}>
+                Min totales
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                placeholder="45"
+                className="input input-compact tabular"
+                value={totalMin}
+                onChange={(e) => updateTotalDuration(e.target.value, String(totalSec || ''))}
+              />
+            </div>
+
+            <div>
+              <label className="muted" style={labelStyle}>
+                Seg totales
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                placeholder="00"
+                className="input input-compact tabular"
+                value={totalSec}
+                onChange={(e) => updateTotalDuration(String(totalMin || ''), e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="muted" style={labelStyle}>
+                PPM media
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                placeholder="165"
+                className="input input-compact tabular"
+                value={hyrox.avgHr}
+                onChange={(e) => onChange({ ...hyrox, avgHr: e.target.value === '' ? '' : Number(e.target.value) })}
+              />
+            </div>
+
+            <div>
+              <label className="muted" style={labelStyle}>
+                PPM máx
+              </label>
+              <input
+                type="number"
+                inputMode="numeric"
+                placeholder="185"
+                className="input input-compact tabular"
+                value={hyrox.maxHr ?? ''}
+                onChange={(e) => onChange({ ...hyrox, maxHr: e.target.value === '' ? '' : Number(e.target.value) })}
+              />
+            </div>
           </div>
-
-          <div>
-            <label className="muted" style={labelStyle}>
-              {withStrength ? 'Seg del Hyrox' : 'Seg totales'}
-            </label>
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="00"
-              className="input input-compact tabular"
-              value={totalSec}
-              onChange={(e) => updateTotalDuration(String(totalMin || ''), e.target.value)}
-            />
-          </div>
-
-          {!withStrength && (
-            <>
-              <div>
-                <label className="muted" style={labelStyle}>
-                  PPM media
-                </label>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  placeholder="165"
-                  className="input input-compact tabular"
-                  value={hyrox.avgHr}
-                  onChange={(e) => onChange({ ...hyrox, avgHr: e.target.value === '' ? '' : Number(e.target.value) })}
-                />
-              </div>
-
-              <div>
-                <label className="muted" style={labelStyle}>
-                  PPM máx
-                </label>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  placeholder="185"
-                  className="input input-compact tabular"
-                  value={hyrox.maxHr ?? ''}
-                  onChange={(e) => onChange({ ...hyrox, maxHr: e.target.value === '' ? '' : Number(e.target.value) })}
-                />
-              </div>
-            </>
-          )}
         </div>
-      </div>
+      )}
 
       {/* Con Torso o Pierna no se calienta corriendo (Alex): solo sale si ya tenía algo puesto */}
       {(!withStrength || Boolean(hyrox.warmUpDistanceKm || hyrox.warmUpSeconds || hyrox.warmUpPace)) && (
