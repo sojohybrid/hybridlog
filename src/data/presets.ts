@@ -67,7 +67,7 @@ export const DEFAULT_EXERCISE_CATALOG: ExerciseCatalogItem[] = [
   // Torso - Hombro
   { id: 'elev-lat-sentado-manc', name: 'Elevaciones laterales sentado mancuernas', group: 'torso-hombro' },
   { id: 'elev-lat-pie-manc', name: 'Elevaciones laterales de pie mancuernas', group: 'torso-hombro' },
-  { id: 'press-militar-libre-pie', name: 'Press militar libre de pie', group: 'torso-hombro' },
+  { id: 'press-militar-libre-pie', name: 'Press militar barra libre de pie', group: 'torso-hombro' },
   { id: 'pec-deck-inverso', name: 'Pec deck inverso', group: 'torso-hombro' },
 
   // Torso - Pectoral

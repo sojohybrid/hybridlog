@@ -35,13 +35,29 @@ export function runningKm(w: WorkoutSession): number {
   return km;
 }
 
-/** Tiempo total de un entreno (s): el general si está; si no, el de la carrera, la bici o el Hyrox */
+/**
+ * Lo que duró el entreno en la app (de «empezar» a «terminar»), solo si se hizo en vivo:
+ * mismo día del entreno y entre 10 min y 4 h (si se apuntó después, no vale)
+ */
+function liveSeconds(w: WorkoutSession): number {
+  if (!w.startedAt || !w.finishedAt) return 0;
+  const start = new Date(w.startedAt);
+  const sec = (new Date(w.finishedAt).getTime() - start.getTime()) / 1000;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  const startDay = `${start.getFullYear()}-${pad2(start.getMonth() + 1)}-${pad2(start.getDate())}`;
+  return startDay === w.date && sec >= 600 && sec <= 4 * 3600 ? Math.round(sec) : 0;
+}
+
+/**
+ * Tiempo total de un entreno (s), sea del tipo que sea: el general si está; si no, el de la carrera o la bici;
+ * en fuerza (también con Hyrox), lo que duró en la app o, si no, el del Hyrox
+ */
 export function workoutSeconds(w: WorkoutSession): number {
   return (
     positive(w.totalSeconds) ||
     positive(w.run?.durationSeconds) ||
     positive(w.bike?.durationSeconds) ||
-    positive(w.hyrox?.totalDurationSeconds) ||
+    Math.max(liveSeconds(w), positive(w.hyrox?.totalDurationSeconds)) ||
     positive(w.durationMinutes) * 60
   );
 }
