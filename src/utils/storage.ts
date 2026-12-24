@@ -1,0 +1,102 @@
+import { DEFAULT_EXERCISE_CATALOG } from '../data/presets';
+import { AppDataBackup, ExerciseCatalogItem, SavedHyroxCircuit, WorkoutSession } from '../types';
+
+const WORKOUTS_KEY = 'hybridlog_workouts_v1';
+const CATALOG_KEY = 'hybridlog_catalog_v1';
+const DRAFT_KEY = 'hybridlog_active_draft_v1';
+const CIRCUITS_KEY = 'hybridlog_circuits_v1';
+
+export function loadCircuits(): SavedHyroxCircuit[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CIRCUITS_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCircuits(circuits: SavedHyroxCircuit[]): void {
+  localStorage.setItem(CIRCUITS_KEY, JSON.stringify(circuits));
+}
+
+export function loadWorkouts(): WorkoutSession[] {
+  try {
+    const raw = localStorage.getItem(WORKOUTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveWorkouts(workouts: WorkoutSession[]): void {
+  localStorage.setItem(WORKOUTS_KEY, JSON.stringify(workouts));
+}
+
+export function loadCatalog(): ExerciseCatalogItem[] {
+  try {
+    const raw = localStorage.getItem(CATALOG_KEY);
+    if (!raw) return DEFAULT_EXERCISE_CATALOG;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_EXERCISE_CATALOG;
+    const customItems = parsed.filter((item: ExerciseCatalogItem) => item.isCustom);
+    return [...customItems, ...DEFAULT_EXERCISE_CATALOG];
+  } catch {
+    return DEFAULT_EXERCISE_CATALOG;
+  }
+}
+
+export function saveCatalog(catalog: ExerciseCatalogItem[]): void {
+  localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
+}
+
+export function loadDraft(): WorkoutSession | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as WorkoutSession;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDraft(draft: WorkoutSession | null): void {
+  if (!draft) {
+    localStorage.removeItem(DRAFT_KEY);
+    return;
+  }
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+}
+
+export function exportBackup(
+  workouts: WorkoutSession[],
+  catalog: ExerciseCatalogItem[],
+  circuits: SavedHyroxCircuit[] = []
+): string {
+  const payload: AppDataBackup = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    workouts,
+    catalog,
+    circuits,
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export function parseBackup(jsonText: string): {
+  workouts: WorkoutSession[];
+  catalog: ExerciseCatalogItem[];
+  /** undefined si la copia es antigua: entonces se conservan los que ya hay */
+  circuits?: SavedHyroxCircuit[];
+} {
+  const parsed = JSON.parse(jsonText) as Partial<AppDataBackup>;
+  if (!parsed || !Array.isArray(parsed.workouts)) {
+    throw new Error('El archivo no tiene el formato de copia de seguridad válido.');
+  }
+  return {
+    workouts: parsed.workouts,
+    catalog: Array.isArray(parsed.catalog) && parsed.catalog.length > 0 ? parsed.catalog : DEFAULT_EXERCISE_CATALOG,
+    circuits: Array.isArray(parsed.circuits) ? parsed.circuits : undefined,
+  };
+}

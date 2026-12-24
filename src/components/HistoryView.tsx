@@ -1,0 +1,365 @@
+import { useMemo, useState } from 'react';
+import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
+import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
+import { WorkoutSession, WorkoutType } from '../types';
+import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
+
+interface HistoryViewProps {
+  workouts: WorkoutSession[];
+  onRepeatWorkout: (workout: WorkoutSession) => void;
+  /** Abre un entreno ya guardado en el editor; al guardar, lo sustituye */
+  onEditWorkout: (workout: WorkoutSession) => void;
+  onDeleteWorkout: (id: string) => void;
+  /** New prop: open a run workout for editing */
+  onOpenRun?: (workout: WorkoutSession) => void;
+}
+
+export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDeleteWorkout, onOpenRun }: HistoryViewProps) {
+  const [filter, setFilter] = useState<WorkoutType | 'all'>('all');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    const sorted = [...workouts].sort((a, b) => (b.date + b.startedAt).localeCompare(a.date + a.startedAt));
+    if (filter === 'all') return sorted;
+    return sorted.filter((w) => w.type === filter);
+  }, [workouts, filter]);
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
+        <button
+          type="button"
+          className={`pill ${filter === 'all' ? 'active' : ''}`}
+          onClick={() => setFilter('all')}
+        >
+          Todos ({workouts.length})
+        </button>
+        {(Object.keys(WORKOUT_META) as WorkoutType[]).map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={`pill ${filter === t ? 'active' : ''}`}
+            onClick={() => setFilter(t)}
+          >
+            {WORKOUT_META[t].shortLabel}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="card" style={{ textAlign: 'center', padding: 28 }}>
+          <Calendar size={28} color="#94a3b8" style={{ marginBottom: 8 }} />
+          <p style={{ margin: 0, fontWeight: 600 }}>Todavía no hay entrenamientos</p>
+          <p className="muted" style={{ margin: '6px 0 0', fontSize: '0.86rem' }}>
+            Crea tu primer entreno desde la pestaña Entrenar.
+          </p>
+        </div>
+      ) : (
+        filtered.map((w) => {
+          const meta = WORKOUT_META[w.type];
+          const isOpen = expandedId === w.id;
+
+          return (
+            <div key={w.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button
+                type="button"
+                onClick={() => setExpandedId(isOpen ? null : w.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  textAlign: 'left',
+                  width: '100%',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span
+                      style={{
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        padding: '3px 8px',
+                        borderRadius: 999,
+                        background: meta.bg,
+                        color: meta.color,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {meta.shortLabel}
+                    </span>
+                    <span className="muted" style={{ fontSize: '0.8rem' }}>
+                      {formatDateEs(w.date)}
+                    </span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>{w.title}</div>
+                </div>
+
+                <div className="tabular" style={{ textAlign: 'right', fontSize: '0.84rem' }}>
+                  {w.type === 'run' && w.run && (
+                    <>
+                      <div style={{ fontWeight: 700, color: '#34d399' }}>
+                        {w.run.distanceKm !== '' ? `${w.run.distanceKm} km` : '-- km'}
+                      </div>
+                      <div className="muted">
+                        {w.run.treadmill ? 'Cinta · ' : ''}
+                        {formatPace(w.run.avgPaceSecPerKm)}
+                      </div>
+                    </>
+                  )}
+                  {w.type === 'bici' && w.bike && (
+                    <>
+                      <div style={{ fontWeight: 700, color: '#22d3ee' }}>
+                        {w.bike.distanceKm !== '' ? `${w.bike.distanceKm} km` : '-- km'}
+                      </div>
+                      <div className="muted">{formatDuration(w.bike.durationSeconds)}</div>
+                    </>
+                  )}
+                  {w.hyrox && (
+                    <>
+                      <div style={{ fontWeight: 700, color: '#f97316' }}>
+                        {w.hyrox.mode === 'circuito' && (w.hyrox.extraCircuits?.length ?? 0) > 0
+                          ? `${1 + (w.hyrox.extraCircuits?.length ?? 0)} circuitos`
+                          : `${w.hyrox.rounds ? `${w.hyrox.rounds}×` : ''}${w.hyrox.stations.length} est.`}
+                      </div>
+                      <div className="muted">{formatDuration(w.hyrox.totalDurationSeconds)}</div>
+                    </>
+                  )}
+                  {w.exercises && (
+                    <>
+                      <div style={{ fontWeight: 700 }}>{w.exercises.length} ej.</div>
+                      <div className="muted">
+                        {w.exercises.reduce((acc, ex) => acc + ex.sets.length, 0)} series
+                      </div>
+                    </>
+                  )}
+                </div>
+              </button>
+
+              {isOpen && (
+                <div
+                  style={{
+                    borderTop: '1px solid var(--border)',
+                    paddingTop: 10,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  {w.exercises &&
+                    w.exercises.map((ex, idx) => (
+                      <div key={ex.id} style={{ fontSize: '0.86rem' }}>
+                        <div style={{ fontWeight: 700 }}>
+                          {idx + 1}. {ex.exerciseName}
+                        </div>
+                        {ex.wallBallsIntervals ? (
+                          <div className="muted tabular" style={{ marginTop: 2 }}>
+                            {ex.wallBallsIntervals.series ? `${ex.wallBallsIntervals.series} series · ` : ''}
+                            {ex.wallBallsIntervals.reps !== '' ? ex.wallBallsIntervals.reps : '-'} wall balls ·{' '}
+                            {ex.wallBallsIntervals.weightKg !== '' ? `${ex.wallBallsIntervals.weightKg} kg` : '- kg'}
+                          </div>
+                        ) : ex.emom ? (
+                          <div className="muted tabular" style={{ marginTop: 2 }}>
+                            EMOM {ex.emom.minutes || '-'} min · Pares: {ex.emom.evenReps || '-'}×{ex.emom.evenWeightKg || '-'}kg · Impares: {ex.emom.oddReps || '-'}×{ex.emom.oddWeightKg || '-'}kg
+                          </div>
+                        ) : ex.miniCircuit ? (
+                          <div className="muted tabular" style={{ marginTop: 2 }}>
+                            {ex.miniCircuit.rounds || '-'} rondas · Row {ex.miniCircuit.rowMeters || '-'}m (RPE {ex.miniCircuit.rowRpe || '-'}) · Zancadas {ex.miniCircuit.lungesMeters || '-'}m ({ex.miniCircuit.lungesKg || '-'}kg) · WB {ex.miniCircuit.wallBallsReps || '-'}×{ex.miniCircuit.wallBallsKg || '-'}kg
+                          </div>
+                        ) : (
+                          <div className="muted tabular" style={{ marginTop: 2 }}>
+                            {ex.sets
+                              .map((s) => `${s.reps !== '' ? s.reps : '-'}×${s.weight !== '' ? `${s.weight}kg` : '-'}`)
+                              .join('  ·  ')}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+
+                  {w.run && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.86rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                        <div>
+                          <span className="muted">Tipo:</span> {RUN_SESSION_LABELS[w.run.sessionType]}
+                          {w.run.treadmill ? ' · Cinta' : ''}
+                        </div>
+                        <div>
+                          <span className="muted">Tiempo:</span> {formatDuration(w.run.durationSeconds)}
+                        </div>
+                        <div>
+                          <span className="muted">Ritmo:</span> {formatPace(w.run.avgPaceSecPerKm)}
+                        </div>
+                        <div>
+                          <span className="muted">PPM media:</span>{' '}
+                          {w.run.avgHr || w.run.intervalsAvgHr ? `${w.run.avgHr || w.run.intervalsAvgHr} ppm` : '--'}
+                        </div>
+                        {w.run.maxHr !== '' && w.run.maxHr !== undefined && (
+                          <div>
+                            <span className="muted">PPM max:</span> {w.run.maxHr} ppm
+                          </div>
+                        )}
+                      </div>
+
+                      {(w.run.warmUpDistanceKm || w.run.warmUpPace) && (
+                        <div className="tabular">
+                          <span className="muted">Warm up:</span>{' '}
+                          {w.run.warmUpDistanceKm ? `${w.run.warmUpDistanceKm} km` : ''}
+                          {w.run.warmUpPace ? ` · ${w.run.warmUpPace}` : ''}
+                        </div>
+                      )}
+
+                      {Boolean(
+                        w.run.intervalsSpec ||
+                          w.run.intervalsPace ||
+                          w.run.intervalsDistanceKm ||
+                          w.run.intervalPaces?.some(Boolean) ||
+                          w.run.intervalsAvgHr ||
+                          w.run.intervalsMaxHr ||
+                          w.run.intervalsRestSec
+                      ) && (
+                        <div className="tabular">
+                          <span className="muted">{w.run.sessionType === 'tempo' ? 'Tempo:' : 'Series:'}</span>{' '}
+                          {w.run.intervalsSpec ? `${w.run.intervalsSpec}` : ''}
+                          {w.run.intervalsDistanceKm ? ` · ${w.run.intervalsDistanceKm} km` : ''}
+                          {w.run.intervalsPace ? ` · ${w.run.intervalsPace}` : ''}
+                          {w.run.intervalPaces?.some(Boolean) ? ` · ritmos ${w.run.intervalPaces.map((p) => p || '-').join(' / ')}` : ''}
+                          {w.run.intervalsAvgHr ? ` · ${w.run.intervalsAvgHr} ppm` : ''}
+                          {w.run.intervalsMaxHr ? ` · max ${w.run.intervalsMaxHr} ppm` : ''}
+                          {w.run.intervalsRestSec
+                            ? ` · ${w.run.sessionType === 'tempo' ? 'recup.' : 'rest'} ${w.run.intervalsRestSec}s`
+                            : ''}
+                        </div>
+                      )}
+
+                      {(w.run.coolDownDistanceKm || w.run.coolDownPace) && (
+                        <div className="tabular">
+                          <span className="muted">Cool down:</span>{' '}
+                          {w.run.coolDownDistanceKm ? `${w.run.coolDownDistanceKm} km` : ''}
+                          {w.run.coolDownPace ? ` · ${w.run.coolDownPace}` : ''}
+                        </div>
+                      )}
+
+                      {w.run.notes && <div className="muted">{w.run.notes}</div>}
+                    </div>
+                  )}
+
+                  {w.bike && (
+                    <div className="tabular" style={{ fontSize: '0.86rem' }}>
+                      <span className="muted">Velocidad media:</span>{' '}
+                      {formatBikeSpeed(w.bike.distanceKm, w.bike.durationSeconds)}
+                      {w.bike.avgHr ? (
+                        <>
+                          {' · '}
+                          <span className="muted">PPM media:</span> {w.bike.avgHr} ppm
+                        </>
+                      ) : null}
+                    </div>
+                  )}
+
+                  {w.hyrox && (() => {
+                    const h = w.hyrox;
+                    const isCircuit = h.mode === 'circuito';
+                    // El circuito 1 son los campos de siempre; los demás, extraCircuits
+                    const circuits = [
+                      { id: 'main', rounds: h.rounds, restBetweenRoundsSec: h.restBetweenRoundsSec, stations: h.stations },
+                      ...(isCircuit ? h.extraCircuits ?? [] : []),
+                    ];
+                    const multi = circuits.length > 1;
+                    return (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.85rem' }}>
+                        <div className="muted">
+                          Modo: {isCircuit ? 'Circuito' : h.mode === 'simulacro' ? 'Simulacro' : h.mode} · Tiempo:{' '}
+                          {formatDuration(h.totalDurationSeconds)} · PPM: {h.avgHr !== '' ? `${h.avgHr}` : '--'}
+                          {h.maxHr ? ` · máx ${h.maxHr}` : ''}
+                        </div>
+                        {(h.warmUpDistanceKm || h.warmUpPace) && (
+                          <div className="tabular">
+                            <span className="muted">Warm up:</span>{' '}
+                            {h.warmUpDistanceKm ? `${h.warmUpDistanceKm} km` : ''}
+                            {h.warmUpDistanceKm && h.warmUpPace ? ' · ' : ''}
+                            {h.warmUpPace ?? ''}
+                          </div>
+                        )}
+                        {circuits.map((c, cIdx) => (
+                          <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: multi ? 4 : 0 }}>
+                            {isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
+                              <div style={{ fontWeight: 700, color: multi ? '#f97316' : undefined }}>
+                                {multi ? `Circuito ${cIdx + 1}` : ''}
+                                {c.rounds ? `${multi ? ' · ' : ''}${c.rounds} rondas` : ''}
+                                {c.restBetweenRoundsSec ? ` · rest ${c.restBetweenRoundsSec}s` : ''}
+                              </div>
+                            )}
+                            {c.stations.map((st) => (
+                              <div key={st.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                <span>
+                                  {st.stationName}{st.target ? ` (${st.target})` : ''}
+                                </span>
+                                <span className="tabular muted">
+                                  {/* Las estaciones ya no piden tiempo; los guardados antes que lo tengan lo siguen mostrando */}
+                                  {[
+                                    st.emom
+                                      ? `${st.emom.minutes || '-'} min · Pares ${st.emom.evenReps || '-'}×${st.emom.evenWeightKg || '-'}kg · Impares ${st.emom.oddReps || '-'}×${st.emom.oddWeightKg || '-'}kg`
+                                      : '',
+                                    st.weightKg !== '' ? `${st.weightKg}kg` : '',
+                                    st.pace ?? '',
+                                    typeof st.durationSeconds === 'number' && st.durationSeconds > 0
+                                      ? formatDuration(st.durationSeconds)
+                                      : '',
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  {w.notes && (
+                    <div className="muted" style={{ fontSize: '0.82rem', fontStyle: 'italic' }}>
+                      "{w.notes}"
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ flex: 1, minHeight: 38, fontSize: '0.85rem' }}
+                      onClick={() => onEditWorkout(w)}
+                    >
+                      <Pencil size={15} />
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      style={{ flex: 1, minHeight: 38, fontSize: '0.85rem' }}
+                      onClick={() => { onRepeatWorkout(w); if (w.type === 'run' && w.run) { onOpenRun?.(w); } }}
+                    >
+                      <Copy size={15} />
+                      Repetir
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-danger-ghost"
+                      onClick={() => {
+                        if (window.confirm('¿Eliminar este entrenamiento?')) {
+                          onDeleteWorkout(w.id);
+                        }
+                      }}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })
+      )}
+    </div>
+  );
+}

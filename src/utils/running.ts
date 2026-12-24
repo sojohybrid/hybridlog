@@ -1,0 +1,71 @@
+import { HyroxStationEntry, WorkoutSession } from '../types';
+import { getTodayIso } from './format';
+
+/** Estaciones de Hyrox que son correr */
+const RUN_STATIONS = ['Run', 'Carrera 1 km'];
+
+const positive = (v: number | '' | undefined | null) => (typeof v === 'number' && v > 0 ? v : 0);
+
+/** Km de una estación de correr de Hyrox: "1000 m" → 1; "2 km" → 2; por tiempo no se sabe → 0 */
+function stationKm(st: HyroxStationEntry): number {
+  if (!RUN_STATIONS.includes(st.stationName) || st.byTime) return 0;
+  const m = /^\s*([\d.,]+)\s*(km|m)?\s*$/i.exec(st.target ?? '');
+  if (!m) return 0;
+  const value = Number(m[1].replace(',', '.'));
+  if (!Number.isFinite(value)) return 0;
+  return m[2]?.toLowerCase() === 'km' ? value : value / 1000;
+}
+
+/**
+ * Km corridos en un entreno: la carrera (exterior o cinta), el warm up de Hyrox
+ * y las estaciones de correr de Hyrox multiplicadas por las rondas de su circuito. La bici no cuenta.
+ */
+export function runningKm(w: WorkoutSession): number {
+  let km = w.run ? positive(w.run.distanceKm) : 0;
+  const h = w.hyrox;
+  if (h) {
+    km += positive(h.warmUpDistanceKm);
+    const isSimulacro = h.mode === 'simulacro';
+    const circuits = [{ rounds: h.rounds, stations: h.stations }, ...(isSimulacro ? [] : h.extraCircuits ?? [])];
+    for (const c of circuits) {
+      const rounds = isSimulacro ? 1 : positive(c.rounds) || 1;
+      km += rounds * c.stations.reduce((sum, st) => sum + stationKm(st), 0);
+    }
+  }
+  return km;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromIso = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** Lunes (YYYY-MM-DD) de la semana de una fecha */
+export function weekStartIso(dateIso: string): string {
+  const d = fromIso(dateIso);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return toIso(d);
+}
+
+/** Las últimas `count` semanas (lunes a domingo), la actual primero, con sus km corridos */
+export function weeklyRunningKm(workouts: WorkoutSession[], count = 8): { start: string; label: string; km: number }[] {
+  const totals = new Map<string, number>();
+  for (const w of workouts) {
+    const km = runningKm(w);
+    if (km > 0) totals.set(weekStartIso(w.date), (totals.get(weekStartIso(w.date)) ?? 0) + km);
+  }
+  const fmt = (d: Date) => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
+  const weeks = [];
+  const monday = fromIso(weekStartIso(getTodayIso()));
+  for (let i = 0; i < count; i++) {
+    const start = new Date(monday);
+    start.setDate(monday.getDate() - 7 * i);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    const startIso = toIso(start);
+    weeks.push({ start: startIso, label: `${fmt(start)} – ${fmt(end)}`, km: totals.get(startIso) ?? 0 });
+  }
+  return weeks;
+}

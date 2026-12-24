@@ -1,0 +1,19 @@
+{
+  "name": "HybridLog — Entrenamientos",
+  "short_name": "HybridLog",
+  "description": "Registro rápido de entrenamientos de Torso, Pierna, Hyrox y Carrera para móvil.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

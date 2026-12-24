@@ -1,0 +1,7 @@
+# Local Netlify folder
+.netlify
+node_modules
+dist
+tsconfig.tsbuildinfo
+# Notas internas del proyecto (no se publican)
+CLAUDE.md
