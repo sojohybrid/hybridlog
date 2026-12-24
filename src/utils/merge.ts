@@ -127,8 +127,7 @@ export function applyGarminHints(workouts: WorkoutSession[], hints: GarminHint[]
       const next = { ...byId.get(w.id)! };
       let changed = false;
       if (!num(next.totalSeconds) && seconds) (next.totalSeconds = seconds), (changed = true);
-      if (!next.hyrox && !num(next.avgHr) && avg) (next.avgHr = avg), (next.maxHr = num(next.maxHr) || max || ''), (changed = true);
-      if (next.hyrox && !num(next.hyrox.avgHr) && avg) {
+      if (next.hyrox && !next.exercises && !num(next.hyrox.avgHr) && avg) {
         next.hyrox = { ...next.hyrox, avgHr: avg, maxHr: num(next.hyrox.maxHr) || max || '' };
         changed = true;
       }

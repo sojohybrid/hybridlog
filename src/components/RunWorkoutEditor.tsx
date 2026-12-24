@@ -36,12 +36,6 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
     });
   };
 
-  const isContinuous =
-    run.sessionType === 'rodaje' || run.sessionType === 'larga' || run.sessionType === 'recuperacion';
-
-  // PPM del entreno completo; en series/tempo, si no se rellena, la tarjeta enseña la del bloque (intervalsAvgHr)
-  const shownHr = isContinuous ? run.avgHr : run.avgHr || run.intervalsAvgHr || '';
-
   // Ritmo de cada serie: al empezar, tantas casillas como diga "6x1000"
   const paces = run.intervalPaces ?? [];
   const addPace = () => {
@@ -96,29 +90,103 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
         </div>
       </div>
 
+      {/* Totales del entreno, siempre arriba */}
       <div
         className="card"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
           background: 'linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(19, 26, 38, 1))',
         }}
       >
-        <div>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
           <span className="muted" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase' }}>
             Ritmo medio
           </span>
-          <div className="tabular" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34d399', marginTop: 2 }}>
+          <span className="tabular" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#34d399' }}>
             {formatPace(run.avgPaceSecPerKm)}
+          </span>
+        </div>
+
+        <div>
+          <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
+            Distancia total (km)
+          </label>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.01"
+            placeholder="10.0"
+            className="input tabular"
+            value={run.distanceKm}
+            onChange={(e) => updateDistance(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
+            Tiempo total (horas : min : seg)
+          </label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder="0 h"
+              className="input input-compact"
+              value={hours || ''}
+              onChange={(e) => updateTimePart(Number(e.target.value || 0), mins, secs)}
+            />
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder="45 m"
+              className="input input-compact"
+              value={mins || ''}
+              onChange={(e) => updateTimePart(hours, Number(e.target.value || 0), secs)}
+            />
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder="00 s"
+              className="input input-compact"
+              value={secs || ''}
+              onChange={(e) => updateTimePart(hours, mins, Number(e.target.value || 0))}
+            />
           </div>
         </div>
-        <div>
-          <span className="muted" style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase' }}>
-            PPM media
-          </span>
-          <div className="tabular" style={{ fontSize: '1.45rem', fontWeight: 800, color: '#f87171', marginTop: 2 }}>
-            {shownHr !== '' ? `${shownHr} ppm` : '-- ppm'}
+
+        {/* PPM del entreno completo, en todos los tipos */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div>
+            <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
+              PPM media
+            </label>
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder={String(run.intervalsAvgHr || 152)}
+              className="input tabular"
+              value={run.avgHr}
+              onChange={(e) =>
+                onChange({ ...run, avgHr: e.target.value === '' ? '' : Number(e.target.value) })
+              }
+            />
+          </div>
+          <div>
+            <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
+              PPM max
+            </label>
+            <input
+              type="number"
+              inputMode="numeric"
+              placeholder={String(run.intervalsMaxHr || 178)}
+              className="input tabular"
+              value={run.maxHr ?? ''}
+              onChange={(e) =>
+                onChange({ ...run, maxHr: e.target.value === '' ? '' : Number(e.target.value) })
+              }
+            />
           </div>
         </div>
       </div>
@@ -175,42 +243,6 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                           onChange({
                             ...run,
                             intervalsRestSec: e.target.value === '' ? '' : Number(e.target.value),
-                          })
-                        }
-                      />
-                    </div>
-                    <div>
-                      <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                        PPM media
-                      </span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        placeholder="172"
-                        className="input input-compact"
-                        value={run.intervalsAvgHr ?? ''}
-                        onChange={(e) =>
-                          onChange({
-                            ...run,
-                            intervalsAvgHr: e.target.value === '' ? '' : Number(e.target.value),
-                          })
-                        }
-                      />
-                    </div>
-                    <div>
-                      <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                        PPM max
-                      </span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        placeholder="185"
-                        className="input input-compact"
-                        value={run.intervalsMaxHr ?? ''}
-                        onChange={(e) =>
-                          onChange({
-                            ...run,
-                            intervalsMaxHr: e.target.value === '' ? '' : Number(e.target.value),
                           })
                         }
                       />
@@ -348,42 +380,6 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                       onChange={(e) => onChange({ ...run, intervalsPace: formatPaceInput(e.target.value) })}
                     />
                   </div>
-                  <div>
-                    <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                      PPM media
-                    </span>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      placeholder="170"
-                      className="input input-compact"
-                      value={run.intervalsAvgHr ?? ''}
-                      onChange={(e) =>
-                        onChange({
-                          ...run,
-                          intervalsAvgHr: e.target.value === '' ? '' : Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                      PPM max
-                    </span>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      placeholder="182"
-                      className="input input-compact"
-                      value={run.intervalsMaxHr ?? ''}
-                      onChange={(e) =>
-                        onChange({
-                          ...run,
-                          intervalsMaxHr: e.target.value === '' ? '' : Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
                 </div>
               </div>
             )}
@@ -396,89 +392,6 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
             </div>
           </div>
         )}
-
-        <div>
-          <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-            Distancia total (km)
-          </label>
-          <input
-            type="number"
-            inputMode="decimal"
-            step="0.01"
-            placeholder="10.0"
-            className="input tabular"
-            value={run.distanceKm}
-            onChange={(e) => updateDistance(e.target.value)}
-          />
-        </div>
-
-        {/* PPM del entreno completo: en todos los tipos (en series/tempo es la del total, no la del bloque) */}
-        {(
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <div>
-              <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                {isContinuous ? 'PPM media' : 'PPM media (total)'}
-              </label>
-              <input
-                type="number"
-                inputMode="numeric"
-                placeholder="152"
-                className="input tabular"
-                value={run.avgHr}
-                onChange={(e) =>
-                  onChange({ ...run, avgHr: e.target.value === '' ? '' : Number(e.target.value) })
-                }
-              />
-            </div>
-            <div>
-              <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                {isContinuous ? 'PPM max' : 'PPM max (total)'}
-              </label>
-              <input
-                type="number"
-                inputMode="numeric"
-                placeholder="178"
-                className="input tabular"
-                value={run.maxHr ?? ''}
-                onChange={(e) =>
-                  onChange({ ...run, maxHr: e.target.value === '' ? '' : Number(e.target.value) })
-                }
-              />
-            </div>
-          </div>
-        )}
-
-        <div>
-          <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-            Tiempo total (horas : min : seg)
-          </label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="0 h"
-              className="input input-compact"
-              value={hours || ''}
-              onChange={(e) => updateTimePart(Number(e.target.value || 0), mins, secs)}
-            />
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="45 m"
-              className="input input-compact"
-              value={mins || ''}
-              onChange={(e) => updateTimePart(hours, Number(e.target.value || 0), secs)}
-            />
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="00 s"
-              className="input input-compact"
-              value={secs || ''}
-              onChange={(e) => updateTimePart(hours, mins, Number(e.target.value || 0))}
-            />
-          </div>
-        </div>
 
         <div>
           <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>

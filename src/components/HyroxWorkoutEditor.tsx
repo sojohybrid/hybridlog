@@ -7,6 +7,8 @@ import { EmomFields } from './EmomFields';
 
 interface HyroxWorkoutEditorProps {
   hyrox: HyroxData;
+  /** Hyrox dentro de un Torso o Pierna: aquí solo el tiempo de esa parte, sin ppm */
+  withStrength?: boolean;
   onChange: (next: HyroxData) => void;
   savedCircuits?: SavedHyroxCircuit[];
   onSaveCircuit?: (circuit: SavedHyroxCircuit) => void;
@@ -85,6 +87,7 @@ function withCircuits(hyrox: HyroxData, circuits: HyroxCircuit[]): HyroxData {
 
 export function HyroxWorkoutEditor({
   hyrox,
+  withStrength = false,
   onChange,
   savedCircuits = [],
   onSaveCircuit,
@@ -374,7 +377,7 @@ export function HyroxWorkoutEditor({
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <div>
             <label className="muted" style={labelStyle}>
-              Min totales
+              {withStrength ? 'Min del Hyrox' : 'Min totales'}
             </label>
             <input
               type="number"
@@ -388,7 +391,7 @@ export function HyroxWorkoutEditor({
 
           <div>
             <label className="muted" style={labelStyle}>
-              Seg totales
+              {withStrength ? 'Seg del Hyrox' : 'Seg totales'}
             </label>
             <input
               type="number"
@@ -400,42 +403,49 @@ export function HyroxWorkoutEditor({
             />
           </div>
 
-          <div>
-            <label className="muted" style={labelStyle}>
-              PPM media
-            </label>
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="165"
-              className="input input-compact tabular"
-              value={hyrox.avgHr}
-              onChange={(e) => onChange({ ...hyrox, avgHr: e.target.value === '' ? '' : Number(e.target.value) })}
-            />
-          </div>
+          {!withStrength && (
+            <>
+              <div>
+                <label className="muted" style={labelStyle}>
+                  PPM media
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="165"
+                  className="input input-compact tabular"
+                  value={hyrox.avgHr}
+                  onChange={(e) => onChange({ ...hyrox, avgHr: e.target.value === '' ? '' : Number(e.target.value) })}
+                />
+              </div>
 
-          <div>
-            <label className="muted" style={labelStyle}>
-              PPM máx
-            </label>
-            <input
-              type="number"
-              inputMode="numeric"
-              placeholder="185"
-              className="input input-compact tabular"
-              value={hyrox.maxHr ?? ''}
-              onChange={(e) => onChange({ ...hyrox, maxHr: e.target.value === '' ? '' : Number(e.target.value) })}
-            />
-          </div>
+              <div>
+                <label className="muted" style={labelStyle}>
+                  PPM máx
+                </label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="185"
+                  className="input input-compact tabular"
+                  value={hyrox.maxHr ?? ''}
+                  onChange={(e) => onChange({ ...hyrox, maxHr: e.target.value === '' ? '' : Number(e.target.value) })}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
-          Warm up
-        </span>
-        <WarmUpFields value={hyrox} labelStyle={labelStyle} onChange={(v) => onChange({ ...hyrox, ...v })} />
-      </div>
+      {/* Con Torso o Pierna no se calienta corriendo (Alex): solo sale si ya tenía algo puesto */}
+      {(!withStrength || Boolean(hyrox.warmUpDistanceKm || hyrox.warmUpSeconds || hyrox.warmUpPace)) && (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
+            Warm up
+          </span>
+          <WarmUpFields value={hyrox} labelStyle={labelStyle} onChange={(v) => onChange({ ...hyrox, ...v })} />
+        </div>
+      )}
 
       {hyrox.stations.length === 0 && circuits.length === 1 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

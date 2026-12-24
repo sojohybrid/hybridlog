@@ -216,9 +216,9 @@ export function HistoryView({
                           <span className="muted">PPM media:</span>{' '}
                           {w.run.avgHr || w.run.intervalsAvgHr ? `${w.run.avgHr || w.run.intervalsAvgHr} ppm` : '--'}
                         </div>
-                        {w.run.maxHr !== '' && w.run.maxHr !== undefined && (
+                        {Boolean(w.run.maxHr || w.run.intervalsMaxHr) && (
                           <div>
-                            <span className="muted">PPM max:</span> {w.run.maxHr} ppm
+                            <span className="muted">PPM max:</span> {w.run.maxHr || w.run.intervalsMaxHr} ppm
                           </div>
                         )}
                       </div>
@@ -234,8 +234,6 @@ export function HistoryView({
                           w.run.intervalsPace ||
                           w.run.intervalsDistanceKm ||
                           w.run.intervalPaces?.some(Boolean) ||
-                          w.run.intervalsAvgHr ||
-                          w.run.intervalsMaxHr ||
                           w.run.intervalsRestSec
                       ) && (
                         <div className="tabular">
@@ -244,8 +242,6 @@ export function HistoryView({
                           {w.run.intervalsDistanceKm ? ` · ${w.run.intervalsDistanceKm} km` : ''}
                           {w.run.intervalsPace ? ` · ${w.run.intervalsPace}` : ''}
                           {w.run.intervalPaces?.some(Boolean) ? ` · ritmos ${w.run.intervalPaces.map((p) => p || '-').join(' / ')}` : ''}
-                          {w.run.intervalsAvgHr ? ` · ${w.run.intervalsAvgHr} ppm` : ''}
-                          {w.run.intervalsMaxHr ? ` · max ${w.run.intervalsMaxHr} ppm` : ''}
                           {w.run.intervalsRestSec
                             ? ` · ${w.run.sessionType === 'tempo' ? 'recup.' : 'full rest'} ${w.run.intervalsRestSec}s`
                             : ''}
@@ -263,18 +259,6 @@ export function HistoryView({
                       {w.run.notes && <div className="muted">{w.run.notes}</div>}
                     </div>
                   )}
-
-                  {!w.run && !w.bike && !w.hyrox && (w.avgHr || w.maxHr) ? (
-                    <div className="tabular" style={{ fontSize: '0.86rem' }}>
-                      <span className="muted">PPM media:</span> {w.avgHr || '--'}
-                      {w.maxHr ? (
-                        <>
-                          {' · '}
-                          <span className="muted">máx:</span> {w.maxHr}
-                        </>
-                      ) : null}
-                    </div>
-                  ) : null}
 
                   {w.bike && (
                     <div className="tabular" style={{ fontSize: '0.86rem' }}>
@@ -308,8 +292,9 @@ export function HistoryView({
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.85rem' }}>
                         <div className="muted">
                           Modo: {isCircuit ? 'Circuito' : h.mode === 'simulacro' ? 'Simulacro' : h.mode} · Tiempo:{' '}
-                          {formatDuration(h.totalDurationSeconds)} · PPM: {h.avgHr !== '' ? `${h.avgHr}` : '--'}
-                          {h.maxHr ? ` · máx ${h.maxHr}` : ''}
+                          {formatDuration(h.totalDurationSeconds)}
+                          {/* Con Torso o Pierna no: las ppm serían las de toda la sesión */}
+                          {w.exercises ? '' : ` · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
                         </div>
                         {(h.warmUpDistanceKm || h.warmUpSeconds || h.warmUpPace) && (
                           <div className="tabular">
