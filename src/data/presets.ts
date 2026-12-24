@@ -221,20 +221,25 @@ export const HYROX_STATION_FIELDS: Record<string, HyroxStationFieldConfig> = {
   },
   'Farmers Carry': { targetLabel: 'Distancia', targetPlaceholder: '200 m', showKg: true },
   'Sandbag Lunges': { targetLabel: 'Distancia', targetPlaceholder: '100 m', showKg: true },
-  'Wall Balls': { targetLabel: 'Reps', targetPlaceholder: '100 reps', showKg: true },};
+  'Wall Balls': { targetLabel: 'Reps', targetPlaceholder: '100 reps', showKg: true },
+};
+
+// Nombres nuevos; los viejos (Rowing, Bike Erg, Air Bike, Bici estática) se quedan para los entrenos ya guardados
+HYROX_STATION_FIELDS.RowErg = HYROX_STATION_FIELDS.Rowing;
+HYROX_STATION_FIELDS.BikeErg = HYROX_STATION_FIELDS['Bike Erg'];
+HYROX_STATION_FIELDS.AirBike = HYROX_STATION_FIELDS['Air Bike'];
 
 export const HYROX_STATION_TEMPLATES: Omit<HyroxStationEntry, 'id'>[] = [
-  // Cardio
-  { stationName: 'Run', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
-  { stationName: 'Bike Erg', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
-  { stationName: 'Air Bike', target: '', weightKg: '', durationSeconds: '', completed: false },
-  { stationName: 'Bici estática', target: '', weightKg: '', durationSeconds: '', completed: false },
-  // 8 estaciones oficiales
+  // Máquinas
   { stationName: 'SkiErg', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
+  { stationName: 'RowErg', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
+  { stationName: 'BikeErg', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
+  { stationName: 'AirBike', target: '', weightKg: '', durationSeconds: '', completed: false },
+  // Carrera y resto, en el orden de Hyrox
+  { stationName: 'Run', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
   { stationName: 'Sled Push', target: '50 m', weightKg: 152, durationSeconds: '', completed: false },
   { stationName: 'Sled Pull', target: '50 m', weightKg: 103, durationSeconds: '', completed: false },
   { stationName: 'Burpee Broad Jumps', target: '80 m', weightKg: '', durationSeconds: '', completed: false },
-  { stationName: 'Rowing', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },
   { stationName: 'Farmers Carry', target: '200 m', weightKg: 24, durationSeconds: '', completed: false },
   { stationName: 'Sandbag Lunges', target: '100 m', weightKg: 20, durationSeconds: '', completed: false },
   { stationName: 'Wall Balls', target: '100 reps', weightKg: 6, durationSeconds: '', completed: false },

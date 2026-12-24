@@ -164,7 +164,7 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
                           </div>
                         ) : ex.miniCircuit ? (
                           <div className="muted tabular" style={{ marginTop: 2 }}>
-                            {ex.miniCircuit.rounds || '-'} rondas · Row {ex.miniCircuit.rowMeters || '-'}m (RPE {ex.miniCircuit.rowRpe || '-'}) · Zancadas {ex.miniCircuit.lungesMeters || '-'}m ({ex.miniCircuit.lungesKg || '-'}kg) · WB {ex.miniCircuit.wallBallsReps || '-'}×{ex.miniCircuit.wallBallsKg || '-'}kg
+                            {ex.miniCircuit.rounds || '-'} {Number(ex.miniCircuit.rounds) === 1 ? 'ronda' : 'rondas'} · Row {ex.miniCircuit.rowMeters || '-'}m (RPE {ex.miniCircuit.rowRpe || '-'}) · Zancadas {ex.miniCircuit.lungesMeters || '-'}m ({ex.miniCircuit.lungesKg || '-'}kg) · WB {ex.miniCircuit.wallBallsReps || '-'}×{ex.miniCircuit.wallBallsKg || '-'}kg
                           </div>
                         ) : (
                           <div className="muted tabular" style={{ marginTop: 2 }}>
@@ -285,7 +285,7 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
                             {isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
                               <div style={{ fontWeight: 700, color: multi ? '#f97316' : undefined }}>
                                 {multi ? `Circuito ${cIdx + 1}` : ''}
-                                {c.rounds ? `${multi ? ' · ' : ''}${c.rounds} rondas` : ''}
+                                {c.rounds ? `${multi ? ' · ' : ''}${c.rounds} ${Number(c.rounds) === 1 ? 'ronda' : 'rondas'}` : ''}
                                 {c.restBetweenRoundsSec ? ` · rest ${c.restBetweenRoundsSec}s` : ''}
                               </div>
                             )}

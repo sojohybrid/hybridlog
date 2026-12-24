@@ -26,7 +26,7 @@ const OFFICIAL_STATIONS = [
   'Sled Push',
   'Sled Pull',
   'Burpee Broad Jumps',
-  'Rowing',
+  'RowErg',
   'Farmers Carry',
   'Sandbag Lunges',
   'Wall Balls',
