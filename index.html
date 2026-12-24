@@ -21,9 +21,19 @@
     <script>
       (function () {
         var errors = [];
-        window.addEventListener('error', function (e) {
-          errors.push((e.message || 'Error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''));
-        });
+        // En captura: así también salen los archivos que no cargan (script o css que da 404)
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target;
+            if (t && t !== window && (t.src || t.href)) {
+              errors.push('No carga: ' + (t.src || t.href).split('/').pop());
+              return;
+            }
+            errors.push((e.message || 'Error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : ''));
+          },
+          true
+        );
         window.addEventListener('unhandledrejection', function (e) {
           errors.push('Promesa: ' + (e.reason && (e.reason.message || e.reason)));
         });
