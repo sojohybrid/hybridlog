@@ -88,6 +88,8 @@ export interface RunData {
   /** Tempo: ritmo de la recuperación (se trota) */
   intervalsRestPace?: string;
   coolDownDistanceKm?: number | '';
+  /** Cool down por tiempo (en vez de km) */
+  coolDownSeconds?: number | '';
   coolDownPace?: string;
   effort?: number;
   notes?: string;

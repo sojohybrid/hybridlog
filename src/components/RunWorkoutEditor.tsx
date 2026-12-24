@@ -392,41 +392,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
               <div className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, marginBottom: 6 }}>
                 COOL DOWN
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <div>
-                  <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                    Distancia (km)
-                  </span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    placeholder="2.0"
-                    className="input input-compact"
-                    value={run.coolDownDistanceKm ?? ''}
-                    onChange={(e) =>
-                      onChange({
-                        ...run,
-                        coolDownDistanceKm: e.target.value === '' ? '' : Number(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <span className="muted" style={{ fontSize: '0.68rem', display: 'block', marginBottom: 3 }}>
-                    Ritmo
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="5:30"
-                    className="input input-compact"
-                    value={run.coolDownPace ?? ''}
-                    onChange={(e) => onChange({ ...run, coolDownPace: formatPaceInput(e.target.value) })}
-                  />
-                </div>
-              </div>
+              <WarmUpFields kind="coolDown" value={run} onChange={(v) => onChange({ ...run, ...v })} />
             </div>
           </div>
         )}

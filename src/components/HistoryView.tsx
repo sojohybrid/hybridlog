@@ -253,11 +253,10 @@ export function HistoryView({
                         </div>
                       )}
 
-                      {(w.run.coolDownDistanceKm || w.run.coolDownPace) && (
+                      {(w.run.coolDownDistanceKm || w.run.coolDownSeconds || w.run.coolDownPace) && (
                         <div className="tabular">
                           <span className="muted">Cool down:</span>{' '}
-                          {w.run.coolDownDistanceKm ? `${w.run.coolDownDistanceKm} km` : ''}
-                          {w.run.coolDownPace ? ` · ${w.run.coolDownPace}` : ''}
+                          {warmUpText({ warmUpDistanceKm: w.run.coolDownDistanceKm, warmUpSeconds: w.run.coolDownSeconds, warmUpPace: w.run.coolDownPace })}
                         </div>
                       )}
 
