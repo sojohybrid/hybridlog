@@ -71,6 +71,9 @@ export function formatHours(seconds: number): string {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
+/** Fecha «YYYY-MM-DD» válida (un entreno viejo o mal guardado no debe romper los cálculos por semanas) */
+export const isValidDate = (d: unknown): d is string => typeof d === 'string' && /^(19|20)\d{2}-\d{2}-\d{2}$/.test(d);
+
 const pad = (n: number) => String(n).padStart(2, '0');
 const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromIso = (iso: string) => {
@@ -93,6 +96,7 @@ export function weeklyRunningKm(
   const totals = new Map<string, number>();
   const times = new Map<string, number>();
   for (const w of workouts) {
+    if (!isValidDate(w.date)) continue;
     const key = weekStartIso(w.date);
     const km = runningKm(w);
     if (km > 0) totals.set(key, (totals.get(key) ?? 0) + km);

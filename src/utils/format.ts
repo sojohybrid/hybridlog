@@ -14,6 +14,7 @@ export function getTodayIso(): string {
 }
 
 export function formatDateEs(isoDate: string): string {
+  if (typeof isoDate !== 'string' || !isoDate) return 'Sin fecha';
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3) return isoDate;
   const date = new Date(parts[0], parts[1] - 1, parts[2]);

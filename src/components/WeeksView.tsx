@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plane, Plus, StickyNote, X } from 'lucide-re
 import { WORKOUT_META } from '../data/presets';
 import { DayNote, Trip, WorkoutSession, WorkoutType } from '../types';
 import { getTodayIso } from '../utils/format';
-import { countSessions, formatHours, runningKm, weekStartIso, workoutSeconds } from '../utils/running';
+import { countSessions, formatHours, isValidDate, runningKm, weekStartIso, workoutSeconds } from '../utils/running';
 import { addDaysIso, dayLabel, isoWeek, tripsBetween, weekDays, weekRangeLabel } from '../utils/weeks';
 import { HistoryView } from './HistoryView';
 
@@ -60,7 +60,7 @@ export function WeeksView({
 
   // De la semana actual hacia atrás hasta la primera con algo (también las vacías, p. ej. un viaje)
   const weeks = useMemo(() => {
-    const dates = [...workouts.map((w) => w.date), ...dayNotes.map((n) => n.date), ...trips.map((t) => t.startDate)];
+    const dates = [...workouts.map((w) => w.date), ...dayNotes.map((n) => n.date), ...trips.map((t) => t.startDate)].filter(isValidDate);
     const first = dates.length ? weekStartIso(dates.reduce((a, b) => (a < b ? a : b))) : weekStartIso(today);
     const list: string[] = [];
     for (let m = weekStartIso(today); m >= first; m = addDaysIso(m, -7)) list.push(m);

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Award, Activity, Clock, TrendingUp } from 'lucide-react';
 import { WorkoutSession } from '../types';
 import { formatDateEs, formatPace, getTodayIso } from '../utils/format';
-import { countSessions, formatHours, weekStartIso, weeklyRunningKm } from '../utils/running';
+import { countSessions, formatHours, isValidDate, weekStartIso, weeklyRunningKm } from '../utils/running';
 import { isoWeek } from '../utils/weeks';
 
 const RECENT_WEEKS = 8;
@@ -23,14 +23,14 @@ export function StatsView({ workouts }: StatsViewProps) {
   const stats = useMemo(() => {
     // Semana = de lunes a domingo; km = todo lo corrido (carrera, cinta y lo de correr dentro de Hyrox)
     // Todas las semanas desde el primer entreno hasta la actual
-    const firstDate = workouts.reduce((a, w) => (w.date < a ? w.date : a), weekStartIso(getTodayIso()));
+    const firstDate = workouts.reduce((a, w) => (isValidDate(w.date) && w.date < a ? w.date : a), weekStartIso(getTodayIso()));
     const thisMonday = weekStartIso(getTodayIso());
     const [y1, m1, d1] = weekStartIso(firstDate).split('-').map(Number);
     const [y2, m2, d2] = thisMonday.split('-').map(Number);
     const span = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / (7 * 86400000)) + 1;
-    const weeks = weeklyRunningKm(workouts, Math.max(RECENT_WEEKS, span));
+    const weeks = weeklyRunningKm(workouts, Math.min(Math.max(RECENT_WEEKS, span || 0), 520));
     const thisWeek = weeks[0];
-    const weekWorkouts = workouts.filter((w) => weekStartIso(w.date) === thisWeek.start);
+    const weekWorkouts = workouts.filter((w) => isValidDate(w.date) && weekStartIso(w.date) === thisWeek.start);
     const weekKm = thisWeek.km;
 
     const exercisePRs = new Map<
