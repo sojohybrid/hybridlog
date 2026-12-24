@@ -3,6 +3,7 @@ import { HYROX_EXTRA_NAMES, HYROX_STATION_FIELDS, HYROX_STATION_TEMPLATES, Hyrox
 import { HyroxCircuit, HyroxData, HyroxMode, HyroxStationEntry, SavedHyroxCircuit } from '../types';
 import { createId, formatPaceInput } from '../utils/format';
 import { DurationFields } from './DurationFields';
+import { EffortPicker } from './EffortPicker';
 import { WarmUpFields } from './WarmUpFields';
 import { EmomFields } from './EmomFields';
 
@@ -628,6 +629,12 @@ export function HyroxWorkoutEditor({
           </div>
         </div>
       </div>
+
+      {!withStrength && (
+        <div className="card">
+          <EffortPicker value={hyrox.effort} onChange={(effort) => onChange({ ...hyrox, effort })} />
+        </div>
+      )}
     </div>
   );
 }

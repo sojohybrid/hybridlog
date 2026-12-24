@@ -221,6 +221,11 @@ export function HistoryView({
                             <span className="muted">PPM max:</span> {w.run.maxHr || w.run.intervalsMaxHr} ppm
                           </div>
                         )}
+                        {w.run.effort ? (
+                          <div>
+                            <span className="muted">Esfuerzo:</span> {w.run.effort}/10
+                          </div>
+                        ) : null}
                       </div>
 
                       {(w.run.warmUpDistanceKm || w.run.warmUpSeconds || w.run.warmUpPace) && (
@@ -299,7 +304,7 @@ export function HistoryView({
                           {/* Con Torso o Pierna no: el tiempo y las ppm serían los de toda la sesión */}
                           {w.exercises
                             ? ''
-                            : ` · Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
+                            : ` · Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}${h.effort ? ` · Esfuerzo: ${h.effort}/10` : ''}`}
                         </div>
                         {(h.warmUpDistanceKm || h.warmUpSeconds || h.warmUpPace) && (
                           <div className="tabular">

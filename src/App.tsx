@@ -176,6 +176,7 @@ export function App() {
             totalDurationSeconds: '',
             avgHr: '',
             maxHr: '',
+            effort: undefined,
             stations: source.hyrox.stations.map((st) => ({
               ...st,
               id: createId(),
@@ -205,6 +206,7 @@ export function App() {
             maxHr: '',
             intervalsAvgHr: undefined,
             intervalsMaxHr: undefined,
+            effort: undefined,
             notes: undefined,
           }
         : undefined,

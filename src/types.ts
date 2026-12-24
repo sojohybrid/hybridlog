@@ -139,6 +139,8 @@ export interface HyroxData {
   avgHr: number | '';
   /** PPM máxima del entreno entero (opcional en los guardados antes) */
   maxHr?: number | '';
+  /** Sensaciones / esfuerzo (1–10); solo en Hyrox suelto */
+  effort?: number;
   stations: HyroxStationEntry[];
   /** Circuitos 2, 3… del mismo entreno (el 1 son rounds/restBetweenRoundsSec/stations de arriba) */
   extraCircuits?: HyroxCircuit[];

@@ -3,6 +3,7 @@ import { RUN_SESSION_LABELS } from '../data/presets';
 import { RunData, RunSessionType } from '../types';
 import { calculatePaceSecPerKm, formatPace, formatPaceInput } from '../utils/format';
 import { DurationFields } from './DurationFields';
+import { EffortPicker } from './EffortPicker';
 import { averagePace } from '../utils/running';
 import { WarmUpFields } from './WarmUpFields';
 
@@ -369,25 +370,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
           </div>
         )}
 
-        <div>
-          <label className="muted" style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>
-            Sensaciones / Esfuerzo (1–10)
-          </label>
-          <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 2 }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((val) => (
-              <button
-                key={val}
-                type="button"
-                className={`pill tabular ${run.effort === val ? 'active' : ''}`}
-                style={{ minWidth: 36, justifyContent: 'center', padding: '6px 8px' }}
-                onClick={() => onChange({ ...run, effort: val })}
-              >
-                {val}
-              </button>
-            ))}
-          </div>
-        </div>
-
+        <EffortPicker value={run.effort} onChange={(effort) => onChange({ ...run, effort })} />
       </div>
     </div>
   );
