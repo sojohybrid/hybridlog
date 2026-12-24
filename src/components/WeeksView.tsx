@@ -12,6 +12,9 @@ interface WeeksViewProps {
   workouts: WorkoutSession[];
   dayNotes: DayNote[];
   trips: Trip[];
+  /** Lunes de las semanas de descarga */
+  deloadWeeks: string[];
+  onToggleDeload: (monday: string) => void;
   onAddNote: (date: string, text: string) => void;
   onDeleteNote: (id: string) => void;
   onRepeatWorkout: (workout: WorkoutSession) => void;
@@ -23,6 +26,24 @@ interface WeeksViewProps {
 }
 
 const kmLabel = (km: number) => `${km.toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`;
+
+function DeloadBadge() {
+  return (
+    <span
+      style={{
+        fontSize: '0.68rem',
+        fontWeight: 800,
+        padding: '2px 8px',
+        borderRadius: 999,
+        background: 'rgba(250, 204, 21, 0.16)',
+        color: '#facc15',
+        textTransform: 'uppercase',
+      }}
+    >
+      Descarga
+    </span>
+  );
+}
 
 function TripBadge({ name }: { name: string }) {
   return (
@@ -50,6 +71,8 @@ export function WeeksView({
   workouts,
   dayNotes,
   trips,
+  deloadWeeks,
+  onToggleDeload,
   onAddNote,
   onDeleteNote,
   onRepeatWorkout,
@@ -126,6 +149,15 @@ export function WeeksView({
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontWeight: 800, fontSize: '1.3rem', color: '#f97316' }}>{weekTitle(openWeek)}</span>
             <span className="muted">{weekRangeLabel(openWeek)}</span>
+            {deloadWeeks.includes(openWeek) && <DeloadBadge />}
+            <button
+              type="button"
+              className="pill"
+              style={{ marginLeft: 'auto', fontSize: '0.72rem', padding: '3px 8px' }}
+              onClick={() => onToggleDeload(openWeek)}
+            >
+              {deloadWeeks.includes(openWeek) ? 'Quitar descarga' : 'Marcar descarga'}
+            </button>
           </div>
           <div className="muted tabular" style={{ fontSize: '0.86rem' }}>
             {countSessions(wk)} {countSessions(wk) === 1 ? 'entreno' : 'entrenos'} · {formatHours(secs)} · {kmLabel(km)} corriendo
@@ -255,6 +287,7 @@ export function WeeksView({
                 <span className="muted" style={{ fontSize: '0.84rem' }}>
                   {weekRangeLabel(monday)}
                 </span>
+                {deloadWeeks.includes(monday) && <DeloadBadge />}
               </div>
               <div className="tabular" style={{ textAlign: 'right', fontSize: '0.82rem' }}>
                 <span style={{ fontWeight: 700 }}>{countSessions(wk)}</span> <span className="muted">entr.</span>

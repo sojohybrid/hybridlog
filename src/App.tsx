@@ -30,12 +30,14 @@ import {
   loadDayNotes,
   loadDraft,
   loadTrips,
+  loadDeloadWeeks,
   loadWorkouts,
   saveCatalog,
   saveCircuits,
   saveDayNotes,
   saveDraft,
   saveTrips,
+  saveDeloadWeeks,
   saveWorkouts,
 } from './utils/storage';
 
@@ -86,6 +88,7 @@ export function App() {
   const [showTorsoPicker, setShowTorsoPicker] = useState(false);
   const [dayNotes, setDayNotes] = useState<DayNote[]>(() => loadDayNotes());
   const [trips, setTrips] = useState<Trip[]>(() => loadTrips());
+  const [deloadWeeks, setDeloadWeeks] = useState<string[]>(() => loadDeloadWeeks());
   const [historyMode, setHistoryMode] = useState<'weeks' | 'list'>('weeks');
 
   useEffect(() => {
@@ -95,6 +98,9 @@ export function App() {
   useEffect(() => {
     saveTrips(trips);
   }, [trips]);
+  useEffect(() => {
+    saveDeloadWeeks(deloadWeeks);
+  }, [deloadWeeks]);
 
   useEffect(() => {
     saveWorkouts(workouts);
@@ -568,6 +574,10 @@ export function App() {
                 workouts={workouts}
                 dayNotes={dayNotes}
                 trips={trips}
+                deloadWeeks={deloadWeeks}
+                onToggleDeload={(monday) =>
+                  setDeloadWeeks((prev) => (prev.includes(monday) ? prev.filter((m) => m !== monday) : [...prev, monday]))
+                }
                 onAddNote={(date, text) => setDayNotes((prev) => [...prev, { id: createId(), date, text }])}
                 onDeleteNote={(id) => setDayNotes((prev) => prev.filter((n) => n.id !== id))}
                 onRepeatWorkout={handleRepeatWorkout}
@@ -599,13 +609,15 @@ export function App() {
             circuits={circuits}
             dayNotes={dayNotes}
             trips={trips}
+            deloadWeeks={deloadWeeks}
             onChangeTrips={setTrips}
-            onImportData={(w, c, ci, dn, tr) => {
+            onImportData={(w, c, ci, dn, tr, dl) => {
               setWorkouts(w);
               setCatalog(c);
               if (ci) setCircuits(ci);
               if (dn) setDayNotes(dn);
               if (tr) setTrips(tr);
+              if (dl) setDeloadWeeks(dl);
             }}
           />
         )}

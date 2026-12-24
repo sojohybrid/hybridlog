@@ -21,6 +21,9 @@ export const loadDayNotes = () => loadList<DayNote>(DAY_NOTES_KEY);
 export const saveDayNotes = (notes: DayNote[]) => localStorage.setItem(DAY_NOTES_KEY, JSON.stringify(notes));
 export const loadTrips = () => loadList<Trip>(TRIPS_KEY);
 export const saveTrips = (trips: Trip[]) => localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
+const DELOAD_KEY = 'hybridlog_deload_weeks_v1';
+export const loadDeloadWeeks = () => loadList<string>(DELOAD_KEY);
+export const saveDeloadWeeks = (weeks: string[]) => localStorage.setItem(DELOAD_KEY, JSON.stringify(weeks));
 
 export function loadCircuits(): SavedHyroxCircuit[] {
   try {
@@ -90,7 +93,8 @@ export function exportBackup(
   catalog: ExerciseCatalogItem[],
   circuits: SavedHyroxCircuit[] = [],
   dayNotes: DayNote[] = [],
-  trips: Trip[] = []
+  trips: Trip[] = [],
+  deloadWeeks: string[] = []
 ): string {
   const payload: AppDataBackup = {
     version: 1,
@@ -100,6 +104,7 @@ export function exportBackup(
     circuits,
     dayNotes,
     trips,
+    deloadWeeks,
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -111,6 +116,7 @@ export function parseBackup(jsonText: string): {
   circuits?: SavedHyroxCircuit[];
   dayNotes?: DayNote[];
   trips?: Trip[];
+  deloadWeeks?: string[];
 } {
   const parsed = JSON.parse(jsonText) as Partial<AppDataBackup>;
   if (!parsed || !Array.isArray(parsed.workouts)) {
@@ -122,5 +128,6 @@ export function parseBackup(jsonText: string): {
     circuits: Array.isArray(parsed.circuits) ? parsed.circuits : undefined,
     dayNotes: Array.isArray(parsed.dayNotes) ? parsed.dayNotes : undefined,
     trips: Array.isArray(parsed.trips) ? parsed.trips : undefined,
+    deloadWeeks: Array.isArray(parsed.deloadWeeks) ? parsed.deloadWeeks : undefined,
   };
 }

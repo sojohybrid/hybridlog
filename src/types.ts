@@ -180,6 +180,8 @@ export interface AppDataBackup {
   dayNotes?: DayNote[];
   /** Viajes, marcados en la vista de semanas; las copias antiguas no los tienen */
   trips?: Trip[];
+  /** Semanas de descarga (el lunes de cada una, YYYY-MM-DD); las copias antiguas no las tienen */
+  deloadWeeks?: string[];
 }
 
 /** Nota de un día sin entreno asociado (p. ej. «Fisio») */

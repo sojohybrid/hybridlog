@@ -10,13 +10,15 @@ interface SettingsViewProps {
   circuits: SavedHyroxCircuit[];
   dayNotes: DayNote[];
   trips: Trip[];
+  deloadWeeks: string[];
   onChangeTrips: (trips: Trip[]) => void;
   onImportData: (
     workouts: WorkoutSession[],
     catalog: ExerciseCatalogItem[],
     circuits?: SavedHyroxCircuit[],
     dayNotes?: DayNote[],
-    trips?: Trip[]
+    trips?: Trip[],
+    deloadWeeks?: string[]
   ) => void;
 }
 
@@ -26,6 +28,7 @@ export function SettingsView({
   circuits,
   dayNotes,
   trips,
+  deloadWeeks,
   onChangeTrips,
   onImportData,
 }: SettingsViewProps) {
@@ -61,7 +64,7 @@ export function SettingsView({
   };
 
   const handleExport = () => {
-    const json = exportBackup(workouts, catalog, circuits, dayNotes, trips);
+    const json = exportBackup(workouts, catalog, circuits, dayNotes, trips, deloadWeeks);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -99,13 +102,14 @@ export function SettingsView({
           [...newExercises, ...catalog],
           [...circuits, ...newCircuits],
           [...dayNotes, ...newNotes],
-          [...trips, ...newTrips]
+          [...trips, ...newTrips],
+          [...new Set([...deloadWeeks, ...(parsed.deloadWeeks ?? [])])]
         );
         setStatusMsg(
           `Añadidos ${newWorkouts.length} entrenamientos${updated ? ` y actualizados ${updated}` : ''}. No se ha borrado nada.`
         );
       } else {
-        onImportData(parsed.workouts, parsed.catalog, parsed.circuits, parsed.dayNotes, parsed.trips);
+        onImportData(parsed.workouts, parsed.catalog, parsed.circuits, parsed.dayNotes, parsed.trips, parsed.deloadWeeks);
         setStatusMsg(`Importados ${parsed.workouts.length} entrenamientos correctamente.`);
       }
     } catch (err) {
