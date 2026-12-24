@@ -15,7 +15,7 @@ interface WeeksViewProps {
   /** Lunes de las semanas de descarga */
   deloadWeeks: string[];
   onToggleDeload: (monday: string) => void;
-  onAddNote: (date: string, text: string) => void;
+  onAddNote: (date: string, text: string, scope?: 'week') => void;
   onDeleteNote: (id: string) => void;
   onRepeatWorkout: (workout: WorkoutSession) => void;
   onEditWorkout: (workout: WorkoutSession) => void;
@@ -29,6 +29,26 @@ interface WeeksViewProps {
 const TYPE_ORDER: WorkoutType[] = ['torso', 'pierna', 'piernahyrox', 'hyrox', 'run', 'bici', 'otro'];
 
 const kmLabel = (km: number) => `${km.toLocaleString('es-ES', { maximumFractionDigits: 1 })} km`;
+
+function NoteRow({ note, onDelete }: { note: DayNote; onDelete: (id: string) => void }) {
+  return (
+    <div
+      className="card"
+      style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', fontSize: '0.86rem' }}
+    >
+      <StickyNote size={15} color="#facc15" style={{ flexShrink: 0 }} />
+      <span style={{ flex: 1 }}>{note.text}</span>
+      <button
+        type="button"
+        className="btn-danger-ghost"
+        onClick={() => window.confirm(`¿Borrar la nota «${note.text}»?`) && onDelete(note.id)}
+        aria-label="Borrar nota"
+      >
+        <X size={15} />
+      </button>
+    </div>
+  );
+}
 
 function DeloadBadge() {
   return (
@@ -172,11 +192,29 @@ export function WeeksView({
               ))}
             </div>
           )}
+          <button
+            type="button"
+            className="pill"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 3, alignSelf: 'flex-start', fontSize: '0.76rem', padding: '4px 10px' }}
+            onClick={() => {
+              const text = window.prompt(`Nota de la semana ${weekTitle(openWeek)}`, '')?.trim();
+              if (text) onAddNote(openWeek, text, 'week');
+            }}
+          >
+            <Plus size={12} />
+            Nota de la semana
+          </button>
         </div>
+
+        {dayNotes
+          .filter((n) => n.scope === 'week' && n.date === openWeek)
+          .map((n) => (
+            <NoteRow key={n.id} note={n} onDelete={onDeleteNote} />
+          ))}
 
         {weekDays(openWeek).map((day) => {
           const dayWorkouts = wk.filter((w) => w.date === day);
-          const notes = dayNotes.filter((n) => n.date === day);
+          const notes = dayNotes.filter((n) => n.date === day && n.scope !== 'week');
           const dayTrips = tripsBetween(trips, day, day);
           const empty = dayWorkouts.length === 0 && notes.length === 0 && dayTrips.length === 0;
           return (
@@ -205,22 +243,7 @@ export function WeeksView({
               </div>
 
               {notes.map((n) => (
-                <div
-                  key={n.id}
-                  className="card"
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', fontSize: '0.86rem' }}
-                >
-                  <StickyNote size={15} color="#facc15" />
-                  <span style={{ flex: 1 }}>{n.text}</span>
-                  <button
-                    type="button"
-                    className="btn-danger-ghost"
-                    onClick={() => window.confirm(`¿Borrar la nota «${n.text}»?`) && onDeleteNote(n.id)}
-                    aria-label="Borrar nota"
-                  >
-                    <X size={15} />
-                  </button>
-                </div>
+                <NoteRow key={n.id} note={n} onDelete={onDeleteNote} />
               ))}
 
               {(() => {
@@ -271,7 +294,9 @@ export function WeeksView({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {weeks.map((monday) => {
-        const { workouts: wk, notes, trips: wkTrips } = inWeek(monday);
+        const { workouts: wk, notes: allNotes, trips: wkTrips } = inWeek(monday);
+        const notes = allNotes.filter((n) => n.scope !== 'week');
+        const weekNotes = allNotes.filter((n) => n.scope === 'week');
         const km = wk.reduce((sum, w) => sum + runningKm(w), 0);
         const secs = wk.reduce((sum, w) => sum + workoutSeconds(w), 0);
         const counts = new Map<WorkoutType, number>();
@@ -335,6 +360,13 @@ export function WeeksView({
                 ))}
               </div>
             )}
+            {/* Las notas de la semana se leen sin abrirla; de las de día solo sale cuántas hay */}
+            {weekNotes.map((n) => (
+              <div key={n.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: '0.8rem' }}>
+                <StickyNote size={13} color="#facc15" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{n.text}</span>
+              </div>
+            ))}
           </button>
         );
       })}

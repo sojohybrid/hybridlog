@@ -196,11 +196,13 @@ export interface AppDataBackup {
   deloadWeeks?: string[];
 }
 
-/** Nota de un día sin entreno asociado (p. ej. «Fisio») */
+/** Nota de un día sin entreno asociado (p. ej. «Fisio»), o de una semana entera */
 export interface DayNote {
   id: string;
-  date: string; // YYYY-MM-DD
+  date: string; // YYYY-MM-DD (en las de semana, su lunes)
   text: string;
+  /** Sin el campo = nota de ese día */
+  scope?: 'week';
 }
 
 /** Viaje: se marca en todos los días entre startDate y endDate (ambos incluidos) */

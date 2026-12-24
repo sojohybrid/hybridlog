@@ -598,7 +598,9 @@ export function App() {
                 onToggleDeload={(monday) =>
                   setDeloadWeeks((prev) => (prev.includes(monday) ? prev.filter((m) => m !== monday) : [...prev, monday]))
                 }
-                onAddNote={(date, text) => setDayNotes((prev) => [...prev, { id: createId(), date, text }])}
+                onAddNote={(date, text, scope) =>
+                  setDayNotes((prev) => [...prev, { id: createId(), date, text, ...(scope ? { scope } : {}) }])
+                }
                 onDeleteNote={(id) => setDayNotes((prev) => prev.filter((n) => n.id !== id))}
                 onRepeatWorkout={handleRepeatWorkout}
                 onEditWorkout={handleEditWorkout}
