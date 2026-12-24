@@ -143,6 +143,35 @@ export function countSessions(workouts: WorkoutSession[]): number {
   return new Set(workouts.map((w) => w.date)).size;
 }
 
+/** Escribe igual las series y sus unidades: «5x800m», «5 x 800» → «5x800 m»; «5x10'», «5x10min» → «5x10 min»; «90seg» → «90 s» */
+export function formatSpec(text: string): string {
+  return text
+    .replace(/(\d)\s*[x×]\s*(?=\d)/gi, '$1x')
+    .replace(/(\d)\s*(?:''|″|”|"|segundos?|segs?\b|secs?\b|s\b)/gi, '$1 s')
+    .replace(/(\d)\s*(?:['’′]|minutos?|mins?\b)/gi, '$1 min')
+    .replace(/(\d)\s*(?:kms?\b|kil[oó]metros?)/gi, '$1 km')
+    .replace(/(\d)\s*(?:metros?|mts?\b|m\b)/gi, '$1 m')
+    // Sin unidad y de 100 para arriba son metros
+    .replace(/(\dx\d{3,5})(?!\d|[.,]\d|\s*(?:min|km|m|s)\b)/g, '$1 m')
+    .replace(/(\d (?:min|km|m|s))(?=\d)/g, '$1 ')
+    .trim();
+}
+
+/** Lo que mide cada serie: «2x400 m + 1x1 km» → [400, 400, 1000]; [] si no se entiende */
+export function intervalSizes(spec: string | undefined): number[] {
+  const parts = formatSpec(spec ?? '')
+    .split('+')
+    .map((p) => /^\s*(?:(\d+)x)?(\d+(?:[.,]\d+)?) (km|min|m|s)\b/.exec(p));
+  if (!parts.length || parts.some((p) => !p)) return [];
+  const isTime = (u: string) => u === 'min' || u === 's';
+  if (new Set(parts.map((p) => isTime(p![3]))).size > 1) return [];
+  const factor: Record<string, number> = { km: 1000, m: 1, min: 60, s: 1 };
+  const sizes = parts.flatMap((p) =>
+    Array<number>(Math.min(Number(p![1] ?? 1), 50)).fill(Number(p![2].replace(',', '.')) * factor[p![3]])
+  );
+  return sizes.length <= 50 && sizes.every((x) => x > 0) ? sizes : [];
+}
+
 /**
  * Ritmo medio de las series o bloques («3:52»); '' si no hay ninguno completo.
  * Series por distancia (5x800): media de los ritmos. Bloques por tiempo (3x8 min): media de las velocidades.
@@ -155,9 +184,9 @@ export function averagePace(paces: string[], spec?: string): string {
     .map((m) => Number(m[1]) * 60 + Number(m[2]))
     .filter((s) => s > 0);
   if (!secs.length) return '';
-  const byTime = /min|['’′]/i.test(spec ?? '');
-  const sizes = (spec ?? '').split('+').map((part) => Number(/\d+(?:[.,]\d+)?/.exec(part)?.[0].replace(',', '.') ?? 0));
-  const useSizes = sizes.length > 1 && sizes.length === secs.length && paces.length === secs.length && sizes.every((x) => x > 0);
+  const byTime = /^\s*(?:\d+x)?[\d.,]+ (?:min|s)\b/.test(formatSpec(spec ?? ''));
+  const sizes = intervalSizes(spec);
+  const useSizes = sizes.length === secs.length && paces.length === secs.length;
   const weight = (i: number) => (useSizes ? sizes[i] : 1);
   const totalWeight = secs.reduce((a, _, i) => a + weight(i), 0);
   const avg = byTime

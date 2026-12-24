@@ -602,7 +602,7 @@ export function App() {
             deloadWeeks={deloadWeeks}
             onChangeTrips={setTrips}
             onImportData={(w, c, ci, dn, tr, dl) => {
-              setWorkouts(w);
+              setWorkouts(upgradePiernaHyrox(w, c));
               setCatalog(c);
               if (ci) setCircuits(ci);
               if (dn) setDayNotes(dn);

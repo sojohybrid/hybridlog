@@ -1,5 +1,5 @@
 import { ExerciseCatalogItem, WorkoutSession } from '../types';
-import { workoutSeconds } from './running';
+import { formatSpec, workoutSeconds } from './running';
 
 /**
  * Pierna (o Torso) y Hyrox apuntados como dos entrenos el mismo día (antes no existía «Pierna + Hyrox»):
@@ -43,12 +43,23 @@ export function singleHyroxTime(w: WorkoutSession): WorkoutSession {
   return { ...w, totalSeconds: '', hyrox: { ...w.hyrox, totalDurationSeconds: w.totalSeconds as number } };
 }
 
-/** Pasa a «Pierna + Hyrox» los Pierna que lo son y deja un solo tiempo en los Hyrox (no toca el resto) */
+/** Carreras: las series escritas siempre igual («5x800 m», «5x10 min»), también en el título */
+export function tidyRunSpec(w: WorkoutSession): WorkoutSession {
+  if (!w.run) return w;
+  const spec = w.run.intervalsSpec;
+  return {
+    ...w,
+    title: typeof w.title === 'string' ? formatSpec(w.title) : w.title,
+    run: spec ? { ...w.run, intervalsSpec: formatSpec(spec) } : w.run,
+  };
+}
+
+/** Pasa a «Pierna + Hyrox» los Pierna que lo son, un solo tiempo en los Hyrox y series bien escritas (no toca el resto) */
 export function upgradePiernaHyrox(workouts: WorkoutSession[], catalog: ExerciseCatalogItem[]): WorkoutSession[] {
   return workouts.map((w) =>
     isPiernaWithHyrox(w, catalog)
       ? { ...w, type: 'piernahyrox', title: /hyrox/i.test(w.title) ? w.title : `${w.title} + Hyrox` }
-      : singleHyroxTime(w)
+      : tidyRunSpec(singleHyroxTime(w))
   );
 }
 

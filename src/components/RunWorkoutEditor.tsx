@@ -4,7 +4,7 @@ import { RunData, RunSessionType } from '../types';
 import { calculatePaceSecPerKm, formatPace, formatPaceInput } from '../utils/format';
 import { DurationFields } from './DurationFields';
 import { EffortPicker } from './EffortPicker';
-import { averagePace } from '../utils/running';
+import { averagePace, formatSpec, intervalSizes } from '../utils/running';
 import { WarmUpFields } from './WarmUpFields';
 
 interface RunWorkoutEditorProps {
@@ -41,7 +41,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
     onChange({ ...run, intervalsSpec, intervalsPace: averagePace(paces, intervalsSpec) || run.intervalsPace });
   const addPace = () => {
     if (paces.length === 0) {
-      const n = Number(/^\s*(\d+)\s*[x×]/i.exec(run.intervalsSpec ?? '')?.[1] ?? 0);
+      const n = intervalSizes(run.intervalsSpec).length || Number(/^\s*(\d+)\s*[x×]/i.exec(run.intervalsSpec ?? '')?.[1] ?? 0);
       if (n > 0 && n <= 30) {
         onChange({ ...run, intervalPaces: Array.from({ length: n }, () => '') });
         return;
@@ -227,10 +227,11 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Ej: 6x1000, 10x400..."
+                    placeholder="Ej: 6x1000 m, 10x400 m"
                     className="input"
                     value={run.intervalsSpec ?? ''}
                     onChange={(e) => setSpec(e.target.value)}
+                    onBlur={(e) => setSpec(formatSpec(e.target.value))}
                   />
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <div>
@@ -289,6 +290,7 @@ export function RunWorkoutEditor({ run, onChange }: RunWorkoutEditorProps) {
                       className="input input-compact"
                       value={run.intervalsSpec ?? ''}
                       onChange={(e) => setSpec(e.target.value)}
+                      onBlur={(e) => setSpec(formatSpec(e.target.value))}
                     />
                   </div>
                   <div>
