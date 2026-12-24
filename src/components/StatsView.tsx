@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Award, Activity, Clock, TrendingUp } from 'lucide-react';
 import { WorkoutSession } from '../types';
 import { formatDateEs, formatPace, getTodayIso } from '../utils/format';
-import { formatHours, weekStartIso, weeklyRunningKm } from '../utils/running';
+import { countSessions, formatHours, weekStartIso, weeklyRunningKm } from '../utils/running';
 import { isoWeek } from '../utils/weeks';
 
 const RECENT_WEEKS = 8;
@@ -72,8 +72,8 @@ export function StatsView({ workouts }: StatsViewProps) {
     }
 
     return {
-      totalWorkouts: workouts.length,
-      weekCount: weekWorkouts.length,
+      totalWorkouts: countSessions(workouts),
+      weekCount: countSessions(weekWorkouts),
       weekKm,
       weeks,
       currentYear: isoWeek(thisWeek.start).year,

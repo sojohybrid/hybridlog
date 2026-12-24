@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plane, Plus, StickyNote, X } from 'lucide-re
 import { WORKOUT_META } from '../data/presets';
 import { DayNote, Trip, WorkoutSession, WorkoutType } from '../types';
 import { getTodayIso } from '../utils/format';
-import { formatHours, runningKm, weekStartIso, workoutSeconds } from '../utils/running';
+import { countSessions, formatHours, runningKm, weekStartIso, workoutSeconds } from '../utils/running';
 import { addDaysIso, dayLabel, isoWeek, tripsBetween, weekDays, weekRangeLabel } from '../utils/weeks';
 import { HistoryView } from './HistoryView';
 
@@ -124,7 +124,7 @@ export function WeeksView({
             <span className="muted">{weekRangeLabel(openWeek)}</span>
           </div>
           <div className="muted tabular" style={{ fontSize: '0.86rem' }}>
-            {wk.length} {wk.length === 1 ? 'entreno' : 'entrenos'} · {formatHours(secs)} · {kmLabel(km)} corriendo
+            {countSessions(wk)} {countSessions(wk) === 1 ? 'entreno' : 'entrenos'} · {formatHours(secs)} · {kmLabel(km)} corriendo
           </div>
           {wkTrips.length > 0 && (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -231,7 +231,7 @@ export function WeeksView({
                 </span>
               </div>
               <div className="tabular" style={{ textAlign: 'right', fontSize: '0.82rem' }}>
-                <span style={{ fontWeight: 700 }}>{wk.length}</span> <span className="muted">entr.</span>
+                <span style={{ fontWeight: 700 }}>{countSessions(wk)}</span> <span className="muted">entr.</span>
                 {secs > 0 && <span style={{ fontWeight: 700, color: '#a78bfa' }}> · {formatHours(secs)}</span>}
                 {km > 0 && <span style={{ fontWeight: 700, color: '#34d399' }}> · {kmLabel(km)}</span>}
               </div>
