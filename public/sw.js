@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hybridlog-v3';
+const CACHE_NAME = 'hybridlog-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -19,7 +19,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    // no-cache: pregunta siempre al servidor si hay versión nueva (sin esto, el móvil podía tardar en verla)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();

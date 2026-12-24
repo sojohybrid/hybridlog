@@ -117,6 +117,8 @@ export interface HyroxStationEntry {
 }
 
 export interface HyroxData {
+  /** Bloques sueltos fuera de los circuitos (EMOM Wall Balls, Wall Balls 30'' ON + 30'' OFF); opcional */
+  extras?: HyroxStationEntry[];
   mode: HyroxMode;
   /** Warm up corriendo antes del Hyrox (opcional; cuenta en los km semanales) */
   warmUpDistanceKm?: number | '';

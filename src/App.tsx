@@ -157,6 +157,7 @@ export function App() {
               durationSeconds: st.byTime ? st.durationSeconds : '',
               completed: false,
             })),
+            extras: source.hyrox.extras?.map((st) => ({ ...st, id: createId(), completed: false })),
             extraCircuits: source.hyrox.extraCircuits?.map((c) => ({
               ...c,
               id: createId(),

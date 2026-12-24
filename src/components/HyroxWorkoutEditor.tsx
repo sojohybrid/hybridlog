@@ -1,5 +1,5 @@
 import { Flame, Plus, Save, Trash2 } from 'lucide-react';
-import { HYROX_STATION_FIELDS, HYROX_STATION_TEMPLATES, HyroxStationFieldConfig } from '../data/presets';
+import { HYROX_EXTRA_NAMES, HYROX_STATION_FIELDS, HYROX_STATION_TEMPLATES, HyroxStationFieldConfig } from '../data/presets';
 import { HyroxCircuit, HyroxData, HyroxMode, HyroxStationEntry, SavedHyroxCircuit } from '../types';
 import { createId, formatPaceInput } from '../utils/format';
 import { EmomFields } from './EmomFields';
@@ -42,7 +42,11 @@ const withUnit = (raw: string, unit: string) => {
   return digits ? `${digits} ${unit}` : '';
 };
 
-const newStationFromTemplate = (stationName: string): HyroxStationEntry => {
+/** Estaciones de circuito (sin los bloques que van aparte) */
+const CIRCUIT_TEMPLATES = HYROX_STATION_TEMPLATES.filter((t) => !HYROX_EXTRA_NAMES.includes(t.stationName));
+const EXTRA_TEMPLATES = HYROX_STATION_TEMPLATES.filter((t) => HYROX_EXTRA_NAMES.includes(t.stationName));
+
+const newStationFromTemplate =(stationName: string): HyroxStationEntry => {
   const tpl = HYROX_STATION_TEMPLATES.find((t) => t.stationName === stationName) ?? HYROX_STATION_TEMPLATES[0];
   return { ...tpl, id: createId() };
 };
@@ -202,6 +206,9 @@ export function HyroxWorkoutEditor({
             #{idx + 1}
           </span>
 
+          {HYROX_EXTRA_NAMES.includes(st.stationName) ? (
+            <span style={{ fontWeight: 700, flex: 1 }}>{st.stationName}</span>
+          ) : (
           <select
             className="input"
             style={{ fontWeight: 700, padding: '8px 10px' }}
@@ -221,15 +228,16 @@ export function HyroxWorkoutEditor({
               });
             }}
           >
-            {HYROX_STATION_TEMPLATES.map((t) => (
+            {CIRCUIT_TEMPLATES.map((t) => (
               <option key={t.stationName} value={t.stationName}>
                 {t.stationName}
               </option>
             ))}
-            {!HYROX_STATION_TEMPLATES.some((t) => t.stationName === st.stationName) && (
+            {!CIRCUIT_TEMPLATES.some((t) => t.stationName === st.stationName) && (
               <option value={st.stationName}>{st.stationName}</option>
             )}
           </select>
+          )}
 
           <button type="button" className="btn-danger-ghost" onClick={onRemove} aria-label="Eliminar estación">
             <Trash2 size={16} />
@@ -615,7 +623,7 @@ export function HyroxWorkoutEditor({
                 {multi ? `Añadir al circuito ${cIdx + 1}` : 'Añadir al circuito'}
               </span>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {HYROX_STATION_TEMPLATES.map((tpl) => (
+                {CIRCUIT_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.stationName}
                     type="button"
@@ -639,6 +647,43 @@ export function HyroxWorkoutEditor({
           Añadir otro circuito
         </button>
       )}
+
+      {/* Bloques sueltos (EMOM, 30'' ON + 30'' OFF): no se repiten por rondas, van fuera de los circuitos */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {(hyrox.extras ?? []).map((st, idx) =>
+          renderStation(
+            st,
+            idx,
+            (patch) =>
+              onChange({
+                ...hyrox,
+                extras: (hyrox.extras ?? []).map((s, i) => (i === idx ? { ...s, ...patch } : s)),
+              }),
+            () => onChange({ ...hyrox, extras: (hyrox.extras ?? []).filter((_, i) => i !== idx) })
+          )
+        )}
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <span className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
+            Aparte del circuito
+          </span>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {EXTRA_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.stationName}
+                type="button"
+                className="pill"
+                onClick={() =>
+                  onChange({ ...hyrox, extras: [...(hyrox.extras ?? []), newStationFromTemplate(tpl.stationName)] })
+                }
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
+                <Plus size={13} />
+                {tpl.stationName}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

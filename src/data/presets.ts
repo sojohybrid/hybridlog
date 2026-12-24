@@ -228,6 +228,9 @@ HYROX_STATION_FIELDS.RowErg = HYROX_STATION_FIELDS.Rowing;
 HYROX_STATION_FIELDS.BikeErg = HYROX_STATION_FIELDS['Bike Erg'];
 HYROX_STATION_FIELDS.AirBike = HYROX_STATION_FIELDS['Air Bike'];
 
+/** Van en la sección «Aparte del circuito», no como estación de un circuito */
+export const HYROX_EXTRA_NAMES = ['EMOM Wall Balls', "Wall Balls 30'' ON + 30'' OFF"];
+
 export const HYROX_STATION_TEMPLATES: Omit<HyroxStationEntry, 'id'>[] = [
   // Máquinas
   { stationName: 'SkiErg', target: '1000 m', weightKg: '', pace: '', durationSeconds: '', completed: false },

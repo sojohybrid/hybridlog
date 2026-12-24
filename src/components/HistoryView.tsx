@@ -280,9 +280,15 @@ export function HistoryView({ workouts, onRepeatWorkout, onEditWorkout, onDelete
                             {h.warmUpPace ?? ''}
                           </div>
                         )}
-                        {circuits.map((c, cIdx) => (
+                        {[
+                          ...circuits,
+                          ...(h.extras?.length
+                            ? [{ id: 'extras', rounds: '' as const, restBetweenRoundsSec: '' as const, stations: h.extras }]
+                            : []),
+                        ].map((c, cIdx) => (
                           <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: multi ? 4 : 0 }}>
-                            {isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
+                            {c.id === 'extras' && <div style={{ fontWeight: 700 }}>Aparte del circuito</div>}
+                            {c.id !== 'extras' && isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
                               <div style={{ fontWeight: 700, color: multi ? '#f97316' : undefined }}>
                                 {multi ? `Circuito ${cIdx + 1}` : ''}
                                 {c.rounds ? `${multi ? ' · ' : ''}${c.rounds} ${Number(c.rounds) === 1 ? 'ronda' : 'rondas'}` : ''}
