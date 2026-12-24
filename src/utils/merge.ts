@@ -37,12 +37,18 @@ export function isPiernaWithHyrox(w: WorkoutSession, catalog: ExerciseCatalogIte
   return (w.exercises ?? []).some((ex) => hyroxIds.has(ex.exerciseId) || HYROX_EXERCISE_RE.test(ex.exerciseName ?? ''));
 }
 
-/** Pasa a «Pierna + Hyrox» los Pierna que lo son (no toca el resto) */
+/** Un Hyrox suelto tiene un solo tiempo, el total (el que se edita): si traía otro en totalSeconds, manda ese */
+export function singleHyroxTime(w: WorkoutSession): WorkoutSession {
+  if (w.type !== 'hyrox' || !w.hyrox || w.exercises || !num(w.totalSeconds)) return w;
+  return { ...w, totalSeconds: '', hyrox: { ...w.hyrox, totalDurationSeconds: w.totalSeconds as number } };
+}
+
+/** Pasa a «Pierna + Hyrox» los Pierna que lo son y deja un solo tiempo en los Hyrox (no toca el resto) */
 export function upgradePiernaHyrox(workouts: WorkoutSession[], catalog: ExerciseCatalogItem[]): WorkoutSession[] {
   return workouts.map((w) =>
     isPiernaWithHyrox(w, catalog)
       ? { ...w, type: 'piernahyrox', title: /hyrox/i.test(w.title) ? w.title : `${w.title} + Hyrox` }
-      : w
+      : singleHyroxTime(w)
   );
 }
 
@@ -126,7 +132,12 @@ export function applyGarminHints(workouts: WorkoutSession[], hints: GarminHint[]
       const max = Math.max(0, ...group.map((h) => num(h.maxHr)));
       const next = { ...byId.get(w.id)! };
       let changed = false;
-      if (!num(next.totalSeconds) && seconds) (next.totalSeconds = seconds), (changed = true);
+      if (next.hyrox && !next.exercises) {
+        if (!num(next.totalSeconds) && !num(next.hyrox.totalDurationSeconds) && seconds) {
+          next.hyrox = { ...next.hyrox, totalDurationSeconds: seconds };
+          changed = true;
+        }
+      } else if (!num(next.totalSeconds) && seconds) (next.totalSeconds = seconds), (changed = true);
       if (next.hyrox && !next.exercises && !num(next.hyrox.avgHr) && avg) {
         next.hyrox = { ...next.hyrox, avgHr: avg, maxHr: num(next.hyrox.maxHr) || max || '' };
         changed = true;

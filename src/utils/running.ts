@@ -71,6 +71,8 @@ export function workoutSeconds(w: WorkoutSession): number {
     positive(w.totalSeconds) ||
     positive(w.run?.durationSeconds) ||
     positive(w.bike?.durationSeconds) ||
+    // Hyrox suelto: el tiempo apuntado es el total; con fuerza (entrenos viejos), solo era la parte de Hyrox
+    (w.exercises ? 0 : positive(w.hyrox?.totalDurationSeconds)) ||
     Math.max(liveSeconds(w), positive(w.hyrox?.totalDurationSeconds)) ||
     positive(w.durationMinutes) * 60
   );
