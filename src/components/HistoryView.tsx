@@ -3,6 +3,7 @@ import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
 import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
 import { WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
+import { EffortPicker } from './EffortPicker';
 import { averagePace, formatHours, workoutSeconds } from '../utils/running';
 
 /** «2 km · 5:15» o «10:00 · 5:30» */
@@ -17,6 +18,8 @@ interface HistoryViewProps {
   /** Abre un entreno ya guardado en el editor; al guardar, lo sustituye */
   onEditWorkout: (workout: WorkoutSession) => void;
   onDeleteWorkout: (id: string) => void;
+  /** Sensaciones / esfuerzo (1–10) puesto desde la propia tarjeta (Correr y Hyrox suelto) */
+  onSetEffort: (id: string, effort: number | undefined) => void;
   /** New prop: open a run workout for editing */
   onOpenRun?: (workout: WorkoutSession) => void;
   /** Dentro de un día de la vista de semanas: solo las tarjetas, sin filtros ni aviso de vacío */
@@ -28,6 +31,7 @@ export function HistoryView({
   onRepeatWorkout,
   onEditWorkout,
   onDeleteWorkout,
+  onSetEffort,
   onOpenRun,
   embedded = false,
 }: HistoryViewProps) {
@@ -221,11 +225,6 @@ export function HistoryView({
                             <span className="muted">PPM max:</span> {w.run.maxHr || w.run.intervalsMaxHr} ppm
                           </div>
                         )}
-                        {w.run.effort ? (
-                          <div>
-                            <span className="muted">Esfuerzo:</span> {w.run.effort}/10
-                          </div>
-                        ) : null}
                       </div>
 
                       {(w.run.warmUpDistanceKm || w.run.warmUpSeconds || w.run.warmUpPace) && (
@@ -304,7 +303,7 @@ export function HistoryView({
                           {/* Con Torso o Pierna no: el tiempo y las ppm serían los de toda la sesión */}
                           {w.exercises
                             ? ''
-                            : ` · Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}${h.effort ? ` · Esfuerzo: ${h.effort}/10` : ''}`}
+                            : ` · Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
                         </div>
                         {(h.warmUpDistanceKm || h.warmUpSeconds || h.warmUpPace) && (
                           <div className="tabular">
@@ -361,6 +360,10 @@ export function HistoryView({
                     <div className="muted" style={{ fontSize: '0.82rem', fontStyle: 'italic' }}>
                       "{w.notes}"
                     </div>
+                  )}
+
+                  {(w.run || (w.hyrox && !w.exercises)) && (
+                    <EffortPicker value={w.run ? w.run.effort : w.hyrox?.effort} onChange={(v) => onSetEffort(w.id, v)} />
                   )}
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>

@@ -216,6 +216,16 @@ export function App() {
     setTab('train');
   };
 
+  /** Esfuerzo puesto desde el Historial, sin abrir el editor */
+  const handleSetEffort = (id: string, effort: number | undefined) =>
+    setWorkouts((prev) =>
+      prev.map((w) => {
+        if (w.id !== id) return w;
+        if (w.run) return { ...w, run: { ...w.run, effort } };
+        return w.hyrox ? { ...w, hyrox: { ...w.hyrox, effort } } : w;
+      })
+    );
+
   const handleOpenRun = (workout: WorkoutSession) => {
     if (workout.type !== 'run' || !workout.run) return;
     const cloned: WorkoutSession = {
@@ -572,6 +582,7 @@ export function App() {
                 onDeleteNote={(id) => setDayNotes((prev) => prev.filter((n) => n.id !== id))}
                 onRepeatWorkout={handleRepeatWorkout}
                 onEditWorkout={handleEditWorkout}
+                onSetEffort={handleSetEffort}
                 onDeleteWorkout={(id) => setWorkouts((prev) => prev.filter((w) => w.id !== id))}
                 onOpenRun={handleOpenRun}
                 onMergeWorkouts={(merged, removeId) =>
@@ -583,6 +594,7 @@ export function App() {
                 workouts={workouts}
                 onRepeatWorkout={handleRepeatWorkout}
                 onEditWorkout={handleEditWorkout}
+                onSetEffort={handleSetEffort}
                 onDeleteWorkout={(id) => setWorkouts((prev) => prev.filter((w) => w.id !== id))}
                 onOpenRun={handleOpenRun}
               />
