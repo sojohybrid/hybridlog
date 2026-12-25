@@ -163,6 +163,7 @@ export function App() {
       date: getTodayIso(),
       startedAt: new Date().toISOString(),
       finishedAt: undefined,
+      separateSession: undefined,
       notes: undefined,
       totalSeconds: '',
       exercises: source.exercises?.map((ex) => ({
@@ -224,6 +225,7 @@ export function App() {
       date: getTodayIso(),
       startedAt: new Date().toISOString(),
       finishedAt: undefined,
+      separateSession: undefined,
     };
     setDraft(cloned);
     setTab('train');
@@ -465,6 +467,26 @@ export function App() {
                 />
               </div>
             </div>
+
+            {/* Doble sesión: solo si ese día ya hay otro entreno (o si ya estaba marcado) */}
+            {(draft.separateSession || workouts.some((w) => w.id !== draft.id && w.date === draft.date)) && (
+              <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <button
+                  type="button"
+                  className={`pill ${draft.separateSession ? 'active' : ''}`}
+                  style={{ justifyContent: 'center' }}
+                  aria-pressed={Boolean(draft.separateSession)}
+                  onClick={() => setDraft({ ...draft, separateSession: draft.separateSession ? undefined : true })}
+                >
+                  Doble sesión (cuenta aparte)
+                </button>
+                <span className="muted" style={{ fontSize: '0.75rem' }}>
+                  {draft.separateSession
+                    ? 'Suma un entreno más a los de ese día.'
+                    : 'Ya tienes otro entreno ese día: sin marcar, todo cuenta como 1.'}
+                </span>
+              </div>
+            )}
 
             {/* Tiempo total: en Torso, Pierna (+ Hyrox) y Otro (carrera, bici y Hyrox ya tienen el suyo) */}
             {(draft.exercises || draft.type === 'otro') && (

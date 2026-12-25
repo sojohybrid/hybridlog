@@ -173,6 +173,8 @@ export interface WorkoutSession {
   durationMinutes?: number;
   /** Tiempo total del entreno en segundos (Torso, Pierna, Otro…); en carrera, bici y Hyrox, si falta, vale el suyo */
   totalSeconds?: number | '';
+  /** Doble sesión: este entreno cuenta aparte aunque haya otro el mismo día (p. ej. pierna por la mañana y monte por la tarde) */
+  separateSession?: boolean;
   exercises?: StrengthExerciseEntry[];
   run?: RunData;
   bike?: BikeData;

@@ -22,6 +22,7 @@ export function mergeStrengthHyrox(strength: WorkoutSession, hyrox: WorkoutSessi
     startedAt: strength.startedAt < hyrox.startedAt ? strength.startedAt : hyrox.startedAt,
     hyrox: hyrox.hyrox,
     totalSeconds: seconds > 0 ? seconds : '',
+    separateSession: strength.separateSession && hyrox.separateSession,
     notes: notes || undefined,
   };
 }

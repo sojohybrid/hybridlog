@@ -138,9 +138,13 @@ export function weeklyRunningKm(
   return weeks;
 }
 
-/** N.º de entrenos para los contadores: todo lo del mismo día cuenta como uno solo (las horas y los km sí suman todo) */
+/**
+ * N.º de entrenos para los contadores: todo lo del mismo día cuenta como uno solo, salvo lo marcado como
+ * doble sesión, que suma aparte (las horas y los km siempre suman todo)
+ */
 export function countSessions(workouts: WorkoutSession[]): number {
-  return new Set(workouts.map((w) => w.date)).size;
+  const days = new Set(workouts.filter((w) => !w.separateSession).map((w) => w.date));
+  return days.size + workouts.filter((w) => w.separateSession).length;
 }
 
 /** Escribe igual las series y sus unidades: «5x800m», «5 x 800» → «5x800 m»; «5x10'», «5x10min» → «5x10 min»; «90seg» → «90 s» */

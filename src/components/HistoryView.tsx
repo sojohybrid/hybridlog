@@ -111,6 +111,7 @@ export function HistoryView({
                     </span>
                     <span className="muted" style={{ fontSize: '0.8rem' }}>
                       {formatDateEs(w.date)}
+                      {w.separateSession ? ' · doble sesión' : ''}
                     </span>
                   </div>
                   <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>{w.title}</div>

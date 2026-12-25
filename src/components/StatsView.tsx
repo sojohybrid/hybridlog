@@ -110,7 +110,8 @@ export function StatsView({ workouts }: StatsViewProps) {
             <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Esta semana</span>
           </div>
           <div className="tabular" style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: 4 }}>
-            {stats.weekCount} <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>entrenos</span>
+            {stats.weekCount}{' '}
+            <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>{stats.weekCount === 1 ? 'entreno' : 'entrenos'}</span>
           </div>
         </div>
 
