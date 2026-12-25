@@ -19,7 +19,6 @@ interface WeeksViewProps {
   onDeleteNote: (id: string) => void;
   onRepeatWorkout: (workout: WorkoutSession) => void;
   onEditWorkout: (workout: WorkoutSession) => void;
-  onSetEffort: (id: string, effort: number | undefined) => void;
   onDeleteWorkout: (id: string) => void;
   onOpenRun?: (workout: WorkoutSession) => void;
   /** Guarda `merged` (mismo id que el de fuerza) y borra `removeId` */
@@ -101,7 +100,6 @@ export function WeeksView({
   onDeleteNote,
   onRepeatWorkout,
   onEditWorkout,
-  onSetEffort,
   onDeleteWorkout,
   onOpenRun,
   onMergeWorkouts,
@@ -276,7 +274,6 @@ export function WeeksView({
                   workouts={dayWorkouts}
                   onRepeatWorkout={onRepeatWorkout}
                   onEditWorkout={onEditWorkout}
-                  onSetEffort={onSetEffort}
                   onDeleteWorkout={onDeleteWorkout}
                   onOpenRun={onOpenRun}
                 />

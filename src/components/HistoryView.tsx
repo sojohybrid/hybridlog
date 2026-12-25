@@ -3,7 +3,6 @@ import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
 import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
 import { WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
-import { EffortPicker } from './EffortPicker';
 import { averagePace, formatHours, workoutSeconds } from '../utils/running';
 
 /** «2 km · 5:15» o «10:00 · 5:30» */
@@ -18,8 +17,6 @@ interface HistoryViewProps {
   /** Abre un entreno ya guardado en el editor; al guardar, lo sustituye */
   onEditWorkout: (workout: WorkoutSession) => void;
   onDeleteWorkout: (id: string) => void;
-  /** Sensaciones / esfuerzo (1–10) puesto desde la propia tarjeta (Correr y Hyrox suelto) */
-  onSetEffort: (id: string, effort: number | undefined) => void;
   /** New prop: open a run workout for editing */
   onOpenRun?: (workout: WorkoutSession) => void;
   /** Dentro de un día de la vista de semanas: solo las tarjetas, sin filtros ni aviso de vacío */
@@ -31,7 +28,6 @@ export function HistoryView({
   onRepeatWorkout,
   onEditWorkout,
   onDeleteWorkout,
-  onSetEffort,
   onOpenRun,
   embedded = false,
 }: HistoryViewProps) {
@@ -80,6 +76,9 @@ export function HistoryView({
         filtered.map((w) => {
           const meta = WORKOUT_META[w.type];
           const isOpen = expandedId === w.id;
+          const effort = w.run ? w.run.effort : w.exercises ? undefined : w.hyrox?.effort;
+          // Las carreras antiguas guardaban el comentario dentro de run
+          const comment = [w.run?.notes, w.notes].filter(Boolean).join(' · ');
 
           return (
             <div key={w.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -264,7 +263,6 @@ export function HistoryView({
                         </div>
                       )}
 
-                      {w.run.notes && <div className="muted">{w.run.notes}</div>}
                     </div>
                   )}
 
@@ -356,14 +354,17 @@ export function HistoryView({
                     );
                   })()}
 
-                  {w.notes && (
-                    <div className="muted" style={{ fontSize: '0.82rem', fontStyle: 'italic' }}>
-                      "{w.notes}"
+                  {/* Esfuerzo (Correr y Hyrox suelto): solo el número, encima del comentario; se cambia en Editar */}
+                  {effort ? (
+                    <div className="tabular" style={{ fontSize: '0.85rem' }}>
+                      <span className="muted">Sensaciones / Esfuerzo:</span> <strong>{effort}/10</strong>
                     </div>
-                  )}
+                  ) : null}
 
-                  {(w.run || (w.hyrox && !w.exercises)) && (
-                    <EffortPicker value={w.run ? w.run.effort : w.hyrox?.effort} onChange={(v) => onSetEffort(w.id, v)} />
+                  {comment && (
+                    <div className="muted" style={{ fontSize: '0.82rem', fontStyle: 'italic' }}>
+                      "{comment}"
+                    </div>
                   )}
 
                   <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
