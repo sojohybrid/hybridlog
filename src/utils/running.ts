@@ -11,9 +11,12 @@ function stationKm(st: HyroxStationEntry): number {
   if (!RUN_STATIONS.includes(st.stationName) || st.byTime) return 0;
   const m = /^\s*([\d.,]+)\s*(km|m)?\s*$/i.exec(st.target ?? '');
   if (!m) return 0;
-  const value = Number(m[1].replace(',', '.'));
+  const isKm = m[2]?.toLowerCase() === 'km';
+  // "1.000 m" son mil metros, no uno
+  const thousands = !isKm && /^\d{1,3}\.\d{3}$/.test(m[1]);
+  const value = Number(thousands ? m[1].replace('.', '') : m[1].replace(',', '.'));
   if (!Number.isFinite(value)) return 0;
-  return m[2]?.toLowerCase() === 'km' ? value : value / 1000;
+  return isKm ? value : value / 1000;
 }
 
 /** «5:15» → 315 s/km (0 si no se entiende) */

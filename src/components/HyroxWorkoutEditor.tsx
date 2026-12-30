@@ -44,8 +44,12 @@ const labelStyle = { fontSize: '0.72rem', fontWeight: 600, display: 'block', mar
 /** Se guarda con unidad ("1000 m", "100 reps"), pero en el campo solo se ve y se escribe el número */
 const stripUnit = (target: string) => target.replace(/^(.*[\d.,])\s*(km|m|reps?)$/i, '$1');
 
+/** Las distancias admiten un decimal ("12,5"); las reps, solo enteros */
 const withUnit = (raw: string, unit: string) => {
-  const digits = raw.replace(unit === 'km' ? /[^\d.,]/g : /\D/g, '');
+  const digits =
+    unit === 'reps'
+      ? raw.replace(/\D/g, '')
+      : raw.replace(/[^\d.,]/g, '').replace(/^[.,]+/, '').replace(/([.,])(.*)$/, (_, sep: string, rest: string) => sep + rest.replace(/[.,]/g, ''));
   return digits ? `${digits} ${unit}` : '';
 };
 
@@ -294,7 +298,7 @@ export function HyroxWorkoutEditor({
             </span>
             <input
               className="input input-compact"
-              inputMode={unit === 'km' ? 'decimal' : unit ? 'numeric' : undefined}
+              inputMode={unit === 'reps' ? 'numeric' : unit ? 'decimal' : undefined}
               placeholder={unit ? stripUnit(cfg.targetPlaceholder) : cfg.targetPlaceholder}
               value={unit ? stripUnit(st.target) : st.target}
               onChange={(e) => onUpdate({ target: unit ? withUnit(e.target.value, unit) : e.target.value })}
