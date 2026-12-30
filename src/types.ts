@@ -151,6 +151,8 @@ export interface HyroxCircuit {
   id: string;
   rounds: number | '';
   restBetweenRoundsSec?: number | '';
+  /** Descanso (seg) entre el circuito anterior y este; el circuito 1 no lleva */
+  restBeforeSec?: number | '';
   stations: HyroxStationEntry[];
 }
 

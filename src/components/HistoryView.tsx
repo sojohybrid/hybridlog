@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
 import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
-import { WorkoutSession, WorkoutType } from '../types';
+import { HyroxCircuit, WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
 import { averagePace, formatHours, workoutSeconds } from '../utils/running';
 
@@ -290,7 +290,7 @@ export function HistoryView({
                     const h = w.hyrox;
                     const isCircuit = h.mode === 'circuito';
                     // El circuito 1 son los campos de siempre; los demás, extraCircuits
-                    const circuits = [
+                    const circuits: HyroxCircuit[] = [
                       { id: 'main', rounds: h.rounds, restBetweenRoundsSec: h.restBetweenRoundsSec, stations: h.stations },
                       ...(isCircuit ? h.extraCircuits ?? [] : []),
                     ];
@@ -312,10 +312,13 @@ export function HistoryView({
                         {[
                           ...circuits,
                           ...(h.extras?.length
-                            ? [{ id: 'extras', rounds: '' as const, restBetweenRoundsSec: '' as const, stations: h.extras }]
+                            ? [{ id: 'extras', rounds: '' as const, stations: h.extras }]
                             : []),
                         ].map((c, cIdx) => (
                           <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: multi ? 4 : 0 }}>
+                            {c.restBeforeSec && cIdx > 0 ? (
+                              <div className="muted">Rest entre circuitos: {c.restBeforeSec}s</div>
+                            ) : null}
                             {c.id === 'extras' && <div style={{ fontWeight: 700, color: '#f97316' }}>Finisher</div>}
                             {c.id !== 'extras' && isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
                               <div style={{ fontWeight: 700, color: multi ? '#f97316' : undefined }}>

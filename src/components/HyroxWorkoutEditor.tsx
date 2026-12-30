@@ -1,7 +1,9 @@
+import { Fragment } from 'react';
 import { Flame, Plus, Save, Trash2 } from 'lucide-react';
 import { HYROX_EXTRA_NAMES, HYROX_STATION_FIELDS, HYROX_STATION_TEMPLATES, HyroxStationFieldConfig } from '../data/presets';
 import { HyroxCircuit, HyroxData, HyroxMode, HyroxStationEntry, SavedHyroxCircuit } from '../types';
 import { createId, formatPaceInput } from '../utils/format';
+import { AddStationPanel } from './AddStationPanel';
 import { DurationFields } from './DurationFields';
 import { EffortPicker } from './EffortPicker';
 import { WarmUpFields } from './WarmUpFields';
@@ -110,11 +112,14 @@ export function HyroxWorkoutEditor({
     onChange(withCircuits(hyrox, circuits.filter((_, i) => i !== cIdx)));
   };
 
+  const lastRestBefore = circuits[circuits.length - 1].restBeforeSec ?? '';
+
   const addCircuit = () => {
     onChange(
       withCircuits(hyrox, [
         ...circuits,
-        { id: createId(), rounds: 3, restBetweenRoundsSec: '', stations: [] },
+        // El rest entre circuitos suele ser el mismo: se copia el del anterior
+        { id: createId(), rounds: 3, restBetweenRoundsSec: '', restBeforeSec: lastRestBefore, stations: [] },
       ])
     );
   };
@@ -168,7 +173,7 @@ export function HyroxWorkoutEditor({
     const base: HyroxData = { ...hyrox, mode: 'circuito' };
     // Si el entreno está vacío, ocupa el circuito 1; si no, se añade como circuito nuevo
     const isEmpty = circuits.length === 1 && hyrox.stations.length === 0;
-    onChange(withCircuits(base, isEmpty ? [{ ...loaded, id: 'main' }] : [...circuits, loaded]));
+    onChange(withCircuits(base, isEmpty ? [{ ...loaded, id: 'main' }] : [...circuits, { ...loaded, restBeforeSec: lastRestBefore }]));
   };
 
   const renderStation = (
@@ -474,8 +479,33 @@ export function HyroxWorkoutEditor({
           updateCircuit(cIdx, { stations: [...circuit.stations, newStationFromTemplate(name)] });
 
         return (
+          <Fragment key={circuit.id}>
+          {/* Solo en Hyrox suelto (Alex, 30-12) */}
+          {cIdx > 0 && !withStrength && (
+            <label
+              className="card"
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+            >
+              <span style={{ fontSize: '0.86rem', fontWeight: 700 }}>
+                Rest entre circuitos {cIdx} y {cIdx + 1} <span className="muted" style={{ fontWeight: 500 }}>(seg)</span>
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                placeholder="120"
+                className="input input-compact tabular"
+                style={{ width: 90, flexShrink: 0 }}
+                value={circuit.restBeforeSec ?? ''}
+                onChange={(e) =>
+                  updateCircuit(cIdx, {
+                    restBeforeSec: e.target.value === '' ? '' : Math.max(0, Number(e.target.value)),
+                  })
+                }
+              />
+            </label>
+          )}
           <div
-            key={circuit.id}
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -565,26 +595,13 @@ export function HyroxWorkoutEditor({
               )
             )}
 
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <span className="muted" style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase' }}>
-                {multi ? `Añadir al circuito ${cIdx + 1}` : 'Añadir al circuito'}
-              </span>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {CIRCUIT_TEMPLATES.map((tpl) => (
-                  <button
-                    key={tpl.stationName}
-                    type="button"
-                    className="pill"
-                    onClick={() => addStation(tpl.stationName)}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                  >
-                    <Plus size={13} />
-                    {tpl.stationName}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <AddStationPanel
+              title={multi ? `Añadir al circuito ${cIdx + 1}` : 'Añadir al circuito'}
+              names={CIRCUIT_TEMPLATES.map((tpl) => tpl.stationName)}
+              onAdd={addStation}
+            />
           </div>
+          </Fragment>
         );
       })}
 
