@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Calendar, Copy, Pencil, Trash2 } from 'lucide-react';
 import { RUN_SESSION_LABELS, WORKOUT_META } from '../data/presets';
-import { HyroxCircuit, WorkoutSession, WorkoutType } from '../types';
+import { HyroxCircuit, HyroxData, WorkoutSession, WorkoutType } from '../types';
 import { formatBikeSpeed, formatDateEs, formatDuration, formatPace } from '../utils/format';
 import { averagePace, formatHours, workoutSeconds } from '../utils/running';
 
@@ -21,6 +21,23 @@ interface HistoryViewProps {
   onOpenRun?: (workout: WorkoutSession) => void;
   /** Dentro de un día de la vista de semanas: solo las tarjetas, sin filtros ni aviso de vacío */
   embedded?: boolean;
+}
+
+/** Circuitos con estaciones: si solo se hizo Finisher, no hay ninguno. El 1 son los campos de siempre; los demás, extraCircuits */
+function doneCircuits(h: HyroxData): HyroxCircuit[] {
+  return [
+    { id: 'main', rounds: h.rounds, restBetweenRoundsSec: h.restBetweenRoundsSec, stations: h.stations },
+    ...(h.mode === 'circuito' ? h.extraCircuits ?? [] : []),
+  ].filter((c) => c.stations.length > 0);
+}
+
+/** Resumen de la tarjeta cerrada: «3×4 est.», «2 circuitos» o «Finisher» */
+function hyroxSummary(h: HyroxData): string {
+  const circuits = doneCircuits(h);
+  if (circuits.length === 0) return h.extras?.length ? 'Finisher' : '';
+  if (circuits.length > 1) return `${circuits.length} circuitos`;
+  const [c] = circuits;
+  return `${c.rounds ? `${c.rounds}×` : ''}${c.stations.length} est.`;
 }
 
 export function HistoryView({
@@ -140,9 +157,7 @@ export function HistoryView({
                   {w.hyrox && (
                     <>
                       <div style={{ fontWeight: 700, color: '#f97316' }}>
-                        {w.hyrox.mode === 'circuito' && (w.hyrox.extraCircuits?.length ?? 0) > 0
-                          ? `${1 + (w.hyrox.extraCircuits?.length ?? 0)} circuitos`
-                          : `${w.hyrox.rounds ? `${w.hyrox.rounds}×` : ''}${w.hyrox.stations.length} est.`}
+                        {hyroxSummary(w.hyrox)}
                       </div>
                       <div className="muted">
                         {w.totalSeconds || w.exercises ? formatHours(workoutSeconds(w)) : formatDuration(w.hyrox.totalDurationSeconds)}
@@ -289,21 +304,16 @@ export function HistoryView({
                   {w.hyrox && (() => {
                     const h = w.hyrox;
                     const isCircuit = h.mode === 'circuito';
-                    // El circuito 1 son los campos de siempre; los demás, extraCircuits
-                    const circuits: HyroxCircuit[] = [
-                      { id: 'main', rounds: h.rounds, restBetweenRoundsSec: h.restBetweenRoundsSec, stations: h.stations },
-                      ...(isCircuit ? h.extraCircuits ?? [] : []),
-                    ];
+                    const circuits = doneCircuits(h);
                     const multi = circuits.length > 1;
                     return (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.85rem' }}>
-                        <div className="muted">
-                          Modo: {isCircuit ? 'Circuito' : h.mode === 'simulacro' ? 'Simulacro' : h.mode}
-                          {/* Con Torso o Pierna no: el tiempo y las ppm serían los de toda la sesión */}
-                          {w.exercises
-                            ? ''
-                            : ` · Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
-                        </div>
+                        {/* Con Torso o Pierna no: el tiempo y las ppm serían los de toda la sesión */}
+                        {!w.exercises && (
+                          <div className="muted">
+                            {`Tiempo: ${formatDuration(h.totalDurationSeconds)} · PPM: ${h.avgHr || '--'}${h.maxHr ? ` · máx ${h.maxHr}` : ''}`}
+                          </div>
+                        )}
                         {(h.warmUpDistanceKm || h.warmUpSeconds || h.warmUpPace) && (
                           <div className="tabular">
                             <span className="muted">Warm up:</span> {warmUpText(h)}
@@ -320,11 +330,11 @@ export function HistoryView({
                               <div className="muted">Rest entre circuitos: {c.restBeforeSec}s</div>
                             ) : null}
                             {c.id === 'extras' && <div style={{ fontWeight: 700, color: '#f97316' }}>Finisher</div>}
-                            {c.id !== 'extras' && isCircuit && Boolean(c.rounds || c.restBetweenRoundsSec || multi) && (
-                              <div style={{ fontWeight: 700, color: multi ? '#f97316' : undefined }}>
-                                {multi ? `Circuito ${cIdx + 1}` : ''}
-                                {c.rounds ? `${multi ? ' · ' : ''}${c.rounds} ${Number(c.rounds) === 1 ? 'ronda' : 'rondas'}` : ''}
-                                {c.restBetweenRoundsSec ? ` · rest ${c.restBetweenRoundsSec}s` : ''}
+                            {c.id !== 'extras' && (
+                              <div style={{ fontWeight: 700, color: '#f97316' }}>
+                                {isCircuit ? `Circuito Hyrox${multi ? ` ${cIdx + 1}` : ''}` : 'Simulacro Hyrox'}
+                                {isCircuit && c.rounds ? ` · ${c.rounds} ${Number(c.rounds) === 1 ? 'ronda' : 'rondas'}` : ''}
+                                {isCircuit && c.restBetweenRoundsSec ? ` · rest ${c.restBetweenRoundsSec} s` : ''}
                               </div>
                             )}
                             {c.stations.map((st) => (
